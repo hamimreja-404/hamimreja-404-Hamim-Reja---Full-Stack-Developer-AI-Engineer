@@ -10,6 +10,8 @@ const SkillsSection = lazy(() => import('@/Section/SkillsSection'));
 const Experience = lazy(() => import('@/Section/Experience'));
 const Projects = lazy(() => import('@/Section/Projects'));
 const Contact = lazy(() => import('@/Section/Contact'));
+const TarsChat = lazy(() => import('@/components/tars/TarsChat'));
+const TarsDashboard = lazy(() => import('@/pages/TarsDashboard'));
 
 function ScrollToHashElement() {
   const { pathname, hash } = useLocation();
@@ -27,6 +29,12 @@ function ScrollToHashElement() {
   }, [pathname, hash]);
 
   return null;
+}
+
+// The admin dashboard has its own header, so the site navbar stays off it.
+function SiteOnly({ children }) {
+  const { pathname } = useLocation();
+  return pathname.startsWith('/admin') ? null : children;
 }
 
 function SectionFallback() {
@@ -54,14 +62,29 @@ export default function App() {
       <div className="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 font-sans selection:bg-cyan-500/20 selection:text-cyan-900 dark:selection:text-cyan-200 relative transition-colors duration-300">
         <GlobalStyles />
         <ScrollToHashElement />
-        <FloatingNavbar />
+        <SiteOnly>
+          <FloatingNavbar />
+        </SiteOnly>
 
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route
+            path="/admin/tars"
+            element={
+              <Suspense fallback={<SectionFallback />}>
+                <TarsDashboard />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
-        <ScrollToTopButton />
+        <SiteOnly>
+          <ScrollToTopButton />
+        </SiteOnly>
+        <Suspense fallback={null}>
+          <TarsChat />
+        </Suspense>
       </div>
     </BrowserRouter>
   );

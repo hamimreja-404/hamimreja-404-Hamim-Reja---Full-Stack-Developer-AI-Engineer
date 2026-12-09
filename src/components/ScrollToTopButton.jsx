@@ -53,7 +53,7 @@ const ScrollToTopButton = () => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.8, y: 16 }}
           transition={{ duration: 0.22 }}
-          className="group fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-800 shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-700 hover:shadow-cyan-500/15 dark:border-slate-700/90 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+          className="group fixed bottom-[7.5rem] right-[1.9rem] z-50 sm:bottom-32 sm:right-[2.15rem] flex h-12 w-12 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-800 shadow-lg backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-cyan-300 hover:text-cyan-700 hover:shadow-cyan-500/15 dark:border-slate-700/90 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
         >
           {/* SVG scroll-progress ring */}
           <svg className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 44 44">
