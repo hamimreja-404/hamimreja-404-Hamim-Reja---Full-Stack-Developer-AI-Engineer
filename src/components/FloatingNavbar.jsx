@@ -25,8 +25,8 @@ const CONNECT_GMAIL_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL
 const CONNECT_MAILTO_URL = `mailto:${EMAIL_ADDRESS}?subject=${encodedSubject}&body=${encodedBody}`;
 
 const NAV_ITEMS = [
-  { label: 'Skills', href: '#skills' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
   { label: 'Contact', href: '#contact' },
 ];
@@ -57,7 +57,7 @@ export default function FloatingNavbar() {
       return;
     }
 
-    const sections = ['skills', 'experience', 'projects', 'contact'];
+    const sections = NAV_ITEMS.map(({ href }) => href.slice(1));
     let ticking = false;
 
     const handleScrollSpy = () => {
@@ -67,7 +67,7 @@ export default function FloatingNavbar() {
 
           for (let i = sections.length - 1; i >= 0; i--) {
             const el = document.getElementById(sections[i]);
-            if (el && el.offsetTop <= scrollPosition) {
+            if (el && el.getBoundingClientRect().top + window.scrollY <= scrollPosition) {
               setActiveSection(sections[i]);
               ticking = false;
               return;

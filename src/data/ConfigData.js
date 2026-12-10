@@ -9,6 +9,7 @@ export const websiteConfig = {
     socials: {
       github: "https://github.com/hamimreja-404",
       linkedin: "https://linkedin.com/in/hamim-reja-a2ba42279",
+      instagram: "https://www.instagram.com/hamim__reja/",
       twitter: "#",
     },
   },

@@ -1,0 +1,272 @@
+.experience {
+  --experience-background: #f4f4f4;
+  --experience-ink: #191919;
+  --experience-muted: #595959;
+  --experience-dock-inset: clamp(7rem, 19svh, 11rem);
+  --experience-role-bottom: clamp(1.5rem, 5svh, 3rem);
+  --experience-year-size: min(36vw, 36svh, 23rem);
+
+  position: relative;
+  background: var(--experience-background);
+  color: var(--experience-ink);
+}
+
+.experience__anchor {
+  position: absolute;
+  inset-block-start: var(--experience-about-cover, 0px);
+  inset-inline-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
+.experience ::selection {
+  background: var(--experience-ink);
+  color: var(--experience-background);
+}
+
+.experience__stage {
+  position: relative;
+}
+
+.experience__opening {
+  display: grid;
+  place-items: center;
+  min-block-size: 100svh;
+  overflow: clip;
+}
+
+.experience__title,
+.experience__role-title,
+.experience__year {
+  margin: 0;
+  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.022em;
+  text-transform: uppercase;
+}
+
+.experience__title {
+  inline-size: max-content;
+  font-size: min(22vw, 62svh);
+  transform-origin: center;
+  white-space: nowrap;
+}
+
+.experience__track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience__role {
+  display: flex;
+  min-block-size: min(44rem, 100svh);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1rem, 3svh, 2rem);
+  padding: clamp(2.5rem, 10svh, 5rem) clamp(1rem, 6vw, 6rem) var(--experience-role-bottom);
+  text-align: center;
+}
+
+.experience__role-heading {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  gap: clamp(0.45rem, 1.4svh, 0.9rem);
+  min-block-size: 0;
+}
+
+.experience__company {
+  margin: 0;
+  color: var(--experience-muted);
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  line-height: 1.3;
+}
+
+.experience__role-title {
+  font-size: clamp(2.15rem, 7vw, 6.25rem);
+  text-wrap: balance;
+}
+
+.experience__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.85rem;
+  margin: 0;
+  color: var(--experience-muted);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: clamp(0.7rem, 1.15vw, 0.875rem);
+  line-height: 1.5;
+}
+
+.experience__meta span {
+  white-space: nowrap;
+}
+
+.experience__year {
+  flex: none;
+  font-size: var(--experience-year-size);
+  line-height: 0.77;
+}
+
+.experience__year-window {
+  display: none;
+}
+
+.experience__details-button,
+.experience__details-actions button {
+  width: fit-content;
+  min-block-size: 2rem;
+  color: var(--experience-ink);
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.experience button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.experience__details-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(calc(100% - 2rem), 39rem);
+  max-block-size: min(38rem, calc(100svh - 2rem));
+  margin: auto;
+  padding: clamp(1.15rem, 4vw, 2.25rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #a6a6a6;
+  background: var(--experience-background);
+  color: var(--experience-ink);
+}
+
+.experience__details-dialog::backdrop {
+  background: rgb(0 0 0 / 73%);
+}
+
+.experience__details-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: 0.75rem;
+}
+
+.experience__details-dialog h3 {
+  margin: 0.4rem 0 1.2rem;
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.experience__points {
+  display: grid;
+  gap: 0.6rem;
+  padding-inline-start: 1.15rem;
+  list-style: disc;
+  line-height: 1.55;
+}
+
+.experience__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  margin-block-start: 1.2rem;
+  color: var(--experience-muted);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.experience[data-experience-horizontal] {
+  --experience-about-cover: 100svh;
+
+  min-block-size: calc(100svh + var(--experience-about-cover) + var(--experience-scroll-distance));
+  margin-block-start: calc(-1 * var(--experience-about-cover));
+}
+
+.portfolio-opening-flow:has([data-experience-horizontal]) > .portfolio-home-opening {
+  position: relative;
+  z-index: 2;
+}
+
+[data-experience-horizontal] .experience__stage {
+  position: sticky;
+  inset-block-start: 0;
+  isolation: isolate;
+  block-size: 100svh;
+  overflow: clip;
+}
+
+[data-experience-horizontal] .experience__opening {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  pointer-events: none;
+}
+
+[data-experience-horizontal] .experience__viewport {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  visibility: hidden;
+  overflow: clip;
+}
+
+[data-experience-horizontal] .experience__track {
+  display: flex;
+  block-size: 100%;
+}
+
+[data-experience-horizontal] .experience__slide {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+}
+
+[data-experience-horizontal] .experience__role {
+  block-size: 100%;
+  min-block-size: 0;
+  padding-block-start: var(--experience-dock-inset);
+}
+
+[data-experience-horizontal] .experience__slide-year {
+  visibility: hidden;
+}
+
+[data-experience-horizontal] .experience__year-window {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: calc(var(--experience-role-bottom) - 0.115em);
+  inset-inline: 0;
+  display: block;
+  block-size: 1em;
+  overflow: hidden;
+  visibility: hidden;
+  font-size: var(--experience-year-size);
+  pointer-events: none;
+}
+
+.experience__year-track > .experience__year {
+  display: grid;
+  place-items: center;
+  block-size: 1em;
+  font-size: inherit;
+}
+
+@media (max-width: 40rem) {
+  .experience[data-experience-horizontal] {
+    --experience-role-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 4rem));
+  }
+}
+
+body:has([data-experience-horizontal]) {
+  overflow-x: clip;
+}

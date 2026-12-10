@@ -1,8 +1,10 @@
-import React, { useEffect, Suspense, lazy } from 'react';
+import React, { useCallback, useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import GlobalStyles from '@/components/GlobalStyles';
-import HeroSection from '@/Section/HeroSection';
+import HelloIntro from '@/Section/HelloIntro';
+import OpeningScene from '@/Section/OpeningScene';
 import FloatingNavbar from '@/components/FloatingNavbar';
+import Footer from '@/components/Footer';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 
 // Lazy-load below-the-fold sections for maximum initial page load speed
@@ -17,24 +19,28 @@ function ScrollToHashElement() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const timer = setTimeout(() => {
-        const element = document.getElementById(hash.replace('#', ''));
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 100);
-      return () => clearTimeout(timer);
-    }
+    if (!hash) return;
+
+    const scrollToTarget = () => {
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return false;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const behavior = reducedMotion || ['about', 'experience'].includes(target.id) ? 'instant' : 'smooth';
+      target.scrollIntoView({ behavior });
+      return true;
+    };
+
+    if (scrollToTarget()) return;
+
+    // A deep link can arrive before its lazy section has mounted.
+    const observer = new MutationObserver(() => {
+      if (scrollToTarget()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [pathname, hash]);
 
   return null;
-}
-
-// The admin dashboard has its own header, so the site navbar stays off it.
-function SiteOnly({ children }) {
-  const { pathname } = useLocation();
-  return pathname.startsWith('/admin') ? null : children;
 }
 
 function SectionFallback() {
@@ -42,16 +48,51 @@ function SectionFallback() {
 }
 
 function HomePage() {
+  const { hash } = useLocation();
+  const openingFlow = useRef(null);
+  const [showIntro, setShowIntro] = useState(
+    () => !hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [pastOpening, setPastOpening] = useState(false);
+  const dismissIntro = useCallback(() => setShowIntro(false), []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastOpening(entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(openingFlow.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <main className="relative z-10">
-      <HeroSection />
-      <Suspense fallback={<SectionFallback />}>
-        <SkillsSection />
-        <Experience />
-        <Projects />
-        <Contact />
-      </Suspense>
-    </main>
+    <>
+      {showIntro && <HelloIntro onComplete={dismissIntro} />}
+      <div className="fixed inset-x-0 top-0 z-50" data-home-navigation hidden={!pastOpening}>
+        <FloatingNavbar />
+      </div>
+      <main className="relative z-10">
+        <div ref={openingFlow} className="portfolio-opening-flow">
+          <div className="portfolio-home-opening">
+            <OpeningScene isIntroActive={showIntro} />
+          </div>
+          <Suspense fallback={<SectionFallback />}>
+            <Experience />
+          </Suspense>
+        </div>
+        <Suspense fallback={<SectionFallback />}>
+          <SkillsSection />
+          <Projects />
+          <Contact />
+        </Suspense>
+      </main>
+      <Footer />
+      <div data-home-utilities hidden={!pastOpening}>
+        <ScrollToTopButton />
+        <Suspense fallback={null}>
+          <TarsChat />
+        </Suspense>
+      </div>
+    </>
   );
 }
 
@@ -62,12 +103,10 @@ export default function App() {
       <div className="bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100 font-sans selection:bg-cyan-500/20 selection:text-cyan-900 dark:selection:text-cyan-200 relative transition-colors duration-300">
         <GlobalStyles />
         <ScrollToHashElement />
-        <SiteOnly>
-          <FloatingNavbar />
-        </SiteOnly>
 
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<Navigate to="/#about" replace />} />
           <Route
             path="/admin/tars"
             element={
@@ -79,12 +118,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
-        <SiteOnly>
-          <ScrollToTopButton />
-        </SiteOnly>
-        <Suspense fallback={null}>
-          <TarsChat />
-        </Suspense>
       </div>
     </BrowserRouter>
   );

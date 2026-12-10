@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&display=swap');
+
+html:has([data-home-navigation][hidden]) {
+  scrollbar-color: #888 #f4f4f4;
+}
+
+.portfolio-hero {
+  --hero-grid-column: 12.5%;
+  --hero-grid-line: #e5e5e5;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(0.6rem, 2svh, 1.35rem);
+  min-block-size: 100svh;
+  overflow: clip;
+  padding: clamp(1.5rem, 4svh, 3rem) 1rem;
+  background-color: #f4f4f4;
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--hero-grid-line) 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--hero-grid-line) 0);
+  background-size: var(--hero-grid-column) 100%, 100% 20%;
+  color: #121212;
+  text-align: center;
+}
+
+.portfolio-hero ::selection {
+  background: #171717;
+  color: #fff;
+}
+
+.portfolio-hero__name,
+.portfolio-hero__role {
+  margin: 0;
+  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 900;
+  line-height: 0.77;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.portfolio-hero__name {
+  font-size: clamp(2.65rem, 15.65vw, 14rem);
+  word-spacing: 0.17em;
+}
+
+.portfolio-hero__role {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(1.85rem, 11.6vw, 10.75rem);
+}
+
+.portfolio-hero__artwork {
+  --portrait-height: 150%;
+  position: relative;
+  z-index: 1;
+  inline-size: min(61vw, 49rem);
+  block-size: clamp(10rem, 34svh, 24rem);
+}
+
+.portfolio-hero__backdrop-motion,
+.portfolio-hero__backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.portfolio-hero__backdrop {
+  background: var(--portfolio-about-background, #191919);
+  transform-origin: center;
+}
+
+.portfolio-hero__portrait-window {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: center;
+  block-size: var(--portrait-height);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.portfolio-hero__portrait {
+  display: block;
+  flex: none;
+  block-size: 100%;
+  inline-size: auto;
+  max-inline-size: none;
+  filter: grayscale(1);
+}
+
+.hello-intro {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #fff;
+  color: #111;
+}
+
+.hello-intro__word {
+  inline-size: min(80vw, 42rem);
+  overflow: visible;
+  transform-origin: 63% 57%;
+}
+
+.hello-intro__stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.hello-intro) {
+    overflow: hidden;
+  }
+
+  [data-waiting-for-intro] :is(.portfolio-hero__name, .portfolio-hero__role) {
+    opacity: 0;
+  }
+
+  [data-waiting-for-intro] .portfolio-hero__backdrop {
+    transform: scaleX(0);
+  }
+
+  [data-waiting-for-intro] .portfolio-hero__portrait {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello-intro {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .portfolio-hero {
+    --hero-grid-column: 25%;
+    gap: 1rem;
+  }
+
+  .portfolio-hero__artwork {
+    --portrait-height: min(calc(100% + 6.5vw), 88vw);
+    inline-size: min(76vw, 24rem);
+    block-size: clamp(11.5rem, 37svh, 20rem);
+  }
+}
