@@ -192,3 +192,35 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   animation: marquee-vertical var(--marquee-duration, 40s) infinite linear;
 }
 
+
+/* TARS chat: animated ellipsis and the block cursor shown while a reply streams */
+.tars-dots::after {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: tars-dots 1.2s steps(4, end) infinite;
+}
+@keyframes tars-dots {
+  0% { content: ""; }
+  25% { content: "."; }
+  50% { content: ".."; }
+  75%, 100% { content: "..."; }
+}
+.tars-streaming > div > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: rgb(6 182 212);
+  animation: tars-cursor 0.9s steps(2, start) infinite;
+}
+@keyframes tars-cursor {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tars-dots::after { animation: none; content: "..."; }
+  .tars-streaming > div > :last-child::after { animation: none; }
+}
