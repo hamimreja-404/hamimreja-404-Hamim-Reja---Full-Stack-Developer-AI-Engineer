@@ -1,0 +1,249 @@
+.skills-ring {
+  --skills-bg: #f4f4f4;
+  --skills-ink: #191919;
+  --skills-muted: #666666;
+  --skills-grid-column: 12.5%;
+  --skills-grid-line: #e5e5e5;
+
+  position: relative;
+  background-color: var(--skills-bg);
+  color: var(--skills-ink);
+}
+
+.skills-ring ::selection {
+  background: var(--skills-ink);
+  color: var(--skills-bg);
+}
+
+.skills-ring__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 100svh;
+  overflow: hidden;
+  background-color: var(--skills-bg);
+  background-image:
+    radial-gradient(circle at 50% 54%, rgb(25 25 25 / 0.07) 0%, transparent 58%),
+    linear-gradient(to right, transparent calc(100% - 1px), var(--skills-grid-line) 0),
+    linear-gradient(to bottom, var(--skills-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, var(--skills-grid-column) 100%, 100% 20%;
+  background-position: 0 0, 0 0, 0 -1px;
+}
+
+.skills-ring__bg-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.skills-ring__halo {
+  position: absolute;
+  inline-size: min(76vw, 46rem);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px dashed rgb(25 25 25 / 0.14);
+  background: radial-gradient(circle, rgb(25 25 25 / 0.03) 0%, transparent 68%);
+}
+
+.skills-ring__halo--inner {
+  inline-size: min(52vw, 30rem);
+  border-style: solid;
+  border-color: rgb(25 25 25 / 0.08);
+}
+
+/* Header at top above the 3D ring */
+.skills-ring__header {
+  position: absolute;
+  inset-block-start: clamp(1.25rem, 4svh, 2.75rem);
+  inset-inline: 1rem;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.skills-ring__eyebrow {
+  margin: 0;
+  color: var(--skills-muted);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.skills-ring__title {
+  margin: 0;
+  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+  color: var(--skills-ink);
+}
+
+/* 3D Scene */
+.skills-ring__scene {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 2rem 1rem;
+  perspective: 1400px;
+}
+
+.skills-ring__push,
+.skills-ring__tilt {
+  transform-style: preserve-3d;
+}
+
+.skills-ring__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 1.25rem;
+  transform-style: preserve-3d;
+}
+
+.skills-ring__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.65rem;
+  inline-size: min(90vw, 30rem);
+  padding: 0.9rem 1.15rem;
+  border-radius: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.22);
+}
+
+.skills-ring__card--dark {
+  background: #161616;
+  border-block: 1px solid #333333;
+  color: #f4f4f4;
+}
+
+.skills-ring__card--light {
+  background: #ffffff;
+  border-block: 1px solid #c9c9c9;
+  color: #191919;
+}
+
+.skills-ring__card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skills-ring__card-meta {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+
+.skills-ring__card-title {
+  margin: 0;
+  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-weight: 900;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.skills-ring__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills-ring__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 2px;
+  min-inline-size: 0;
+}
+
+.skills-ring__card--dark .skills-ring__item {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.skills-ring__card--light .skills-ring__item {
+  background: rgb(25 25 25 / 0.05);
+}
+
+.skills-ring__logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #191919;
+}
+
+.skills-ring__logo img {
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  object-fit: contain;
+}
+
+.skills-ring__name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Scroll-driven 3D Ring mode */
+.skills-ring[data-skills-ring] {
+  min-block-size: 460svh;
+}
+
+[data-skills-ring] .skills-ring__stage {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+}
+
+[data-skills-ring] .skills-ring__scene {
+  padding: 0;
+}
+
+[data-skills-ring] .skills-ring__ring {
+  display: block;
+  inline-size: var(--ring-card-w);
+  block-size: var(--ring-card-h);
+}
+
+[data-skills-ring] .skills-ring__card {
+  position: absolute;
+  inset: 0;
+  inline-size: var(--ring-card-w);
+  block-size: var(--ring-card-h);
+}
+
+@media (max-width: 40rem) {
+  .skills-ring {
+    --skills-grid-column: 25%;
+  }
+}

@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import GlobalStyles from '@/components/GlobalStyles';
 import HelloIntro from '@/Section/HelloIntro';
 import OpeningScene from '@/Section/OpeningScene';
-import FloatingNavbar from '@/components/FloatingNavbar';
 import Footer from '@/components/Footer';
 import ScrollToTopButton from '@/components/ScrollToTopButton';
 
@@ -67,9 +66,6 @@ function HomePage() {
   return (
     <>
       {showIntro && <HelloIntro onComplete={dismissIntro} />}
-      <div className="fixed inset-x-0 top-0 z-50" data-home-navigation hidden={!pastOpening}>
-        <FloatingNavbar />
-      </div>
       <main className="relative z-10">
         <div ref={openingFlow} className="portfolio-opening-flow">
           <div className="portfolio-home-opening">
@@ -80,8 +76,8 @@ function HomePage() {
           </Suspense>
         </div>
         <Suspense fallback={<SectionFallback />}>
-          <SkillsSection />
           <Projects />
+          <SkillsSection />
           <Contact />
         </Suspense>
       </main>

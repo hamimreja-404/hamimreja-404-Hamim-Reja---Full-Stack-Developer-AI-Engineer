@@ -80,10 +80,14 @@ const EXPERIENCES = [
 
 const REVEAL_SCROLL = 0.78
 const ROLE_SCROLL = 0.9
-const FINAL_HOLD = 0.28
+const EXIT_HOLD = 0.18
+const EXIT_SCROLL = 0.55
+const FADE_SCROLL = 0.5
+const FINAL_HOLD = 0
 const YEAR_ROLL = 0.32
 const TRACK_SCROLL = ROLE_SCROLL * (EXPERIENCES.length - 1)
 const ANIMATED_SCROLL = REVEAL_SCROLL + TRACK_SCROLL
+const TOTAL_ANIMATED_SCROLL = ANIMATED_SCROLL + EXIT_HOLD + EXIT_SCROLL + FADE_SCROLL
 const YEAR_CHANGES = EXPERIENCES.flatMap((entry, index) =>
   index === 0 || entry.year !== EXPERIENCES[index - 1].year ? [{ year: entry.year, index }] : [],
 )
@@ -139,6 +143,8 @@ export default function Experience() {
   const trackRef = useRef(null)
   const yearWindowRef = useRef(null)
   const yearTrackRef = useRef(null)
+  const topCurtainRef = useRef(null)
+  const bottomCurtainRef = useRef(null)
   const dialogRef = useRef(null)
   const [detailsRole, setDetailsRole] = useState(null)
 
@@ -158,10 +164,16 @@ export default function Experience() {
       const track = trackRef.current
       const yearWindow = yearWindowRef.current
       const yearTrack = yearTrackRef.current
+      const topCurtain = topCurtainRef.current
+      const bottomCurtain = bottomCurtainRef.current
       const slides = [...track.children]
+      const roleHeadings = slides.map(slide => slide.querySelector('.experience__role-heading'))
       let active = null
-      const yearSizedTitleScale = () =>
-        Number.parseFloat(getComputedStyle(yearWindow).fontSize) / Number.parseFloat(getComputedStyle(title).fontSize)
+      const dockedTitleScale = () => {
+        const titleFontSize = Number.parseFloat(getComputedStyle(title).fontSize)
+        const targetFontSize = gsap.utils.clamp(60, 160, stage.clientWidth * 0.1)
+        return Math.min(targetFontSize / titleFontSize, (stage.clientWidth - 32) / title.offsetWidth)
+      }
 
       function setActiveSlide(nextIndex) {
         if (nextIndex === active) return
@@ -172,9 +184,32 @@ export default function Experience() {
       }
 
       function syncSlide({ progress }) {
-        const time = progress * ANIMATED_SCROLL
-        const slideIndex = gsap.utils.clamp(0, slides.length - 1, Math.round((time - REVEAL_SCROLL) / ROLE_SCROLL))
-        setActiveSlide(time >= 0.7 ? slideIndex : -1)
+        const time = progress * TOTAL_ANIMATED_SCROLL
+        const currentPos = gsap.utils.clamp(0, slides.length - 1, (time - REVEAL_SCROLL) / ROLE_SCROLL)
+        const slideIndex = gsap.utils.clamp(0, slides.length - 1, Math.round(currentPos))
+        setActiveSlide(time >= 0.7 && time < ANIMATED_SCROLL + EXIT_HOLD ? slideIndex : -1)
+
+        roleHeadings.forEach((heading, index) => {
+          if (!heading) return
+          const rawOffset = gsap.utils.clamp(-1.25, 1.25, index - currentPos)
+          const easedMag = Math.max(0, Math.abs(rawOffset) - 0.14) / 0.86
+          const offset = Math.sign(rawOffset) * easedMag
+          const abs = Math.abs(offset)
+          const blur = (abs * 9).toFixed(2)
+          const shadowX = Math.round(offset * -14)
+          const shadowY = Math.round(abs * 16)
+          const shadowBlur = Math.round(abs * 24)
+          const shadowAlpha = Math.min(0.3, abs * 0.26).toFixed(3)
+          const isIncoming = offset > 0
+          gsap.set(heading, {
+            y: isIncoming ? -offset * 48 : Math.pow(offset, 2) * 48,
+            scale: isIncoming ? 1 + offset * 1.15 : 1 - Math.min(1, abs) * 0.18,
+            opacity: gsap.utils.clamp(0.12, 1, 1 - abs * 0.78),
+            filter: abs > 0.01
+              ? `blur(${blur}px) drop-shadow(${shadowX}px ${shadowY}px ${shadowBlur}px rgb(0 0 0 / ${shadowAlpha}))`
+              : 'none',
+          })
+        })
       }
 
       section.setAttribute('data-experience-horizontal', '')
@@ -184,7 +219,7 @@ export default function Experience() {
         scrollTrigger: {
           trigger: section,
           start: () => 'top+=' + stage.clientHeight + ' top',
-          end: () => '+=' + stage.clientHeight * ANIMATED_SCROLL,
+          end: () => '+=' + stage.clientHeight * TOTAL_ANIMATED_SCROLL,
           scrub: true,
           invalidateOnRefresh: true,
           onRefresh: syncSlide,
@@ -193,12 +228,12 @@ export default function Experience() {
       })
         .to(title, {
           y: () => {
-            const topInset = gsap.utils.clamp(10, 28, stage.clientHeight * 0.025)
-            return topInset + (title.offsetHeight * yearSizedTitleScale() - stage.clientHeight) / 2
+            const topInset = gsap.utils.clamp(18, 40, stage.clientHeight * 0.035)
+            return topInset + (title.offsetHeight * dockedTitleScale() - stage.clientHeight) / 2
           },
-          scaleX: () => Math.min(yearSizedTitleScale(), (stage.clientWidth - 16) / title.offsetWidth),
-          scaleY: yearSizedTitleScale,
-          opacity: 0.1,
+          scale: dockedTitleScale,
+          color: '#000000',
+          opacity: 1,
           duration: REVEAL_SCROLL,
           ease: 'power2.inOut',
         }, 0)
@@ -212,6 +247,20 @@ export default function Experience() {
           duration: TRACK_SCROLL,
           ease: 'none',
         }, REVEAL_SCROLL)
+        .fromTo(topCurtain,
+          { clipPath: 'inset(0 0 100% 0)' },
+          { clipPath: 'inset(0 0 50% 0)', duration: EXIT_SCROLL, ease: 'none' },
+          ANIMATED_SCROLL + EXIT_HOLD,
+        )
+        .fromTo(bottomCurtain,
+          { clipPath: 'inset(100% 0 0 0)' },
+          { clipPath: 'inset(50% 0 0 0)', duration: EXIT_SCROLL, ease: 'none' },
+          ANIMATED_SCROLL + EXIT_HOLD,
+        )
+        .to(stage,
+          { autoAlpha: 0, duration: FADE_SCROLL, ease: 'power1.inOut' },
+          ANIMATED_SCROLL + EXIT_HOLD + EXIT_SCROLL,
+        )
 
       YEAR_CHANGES.slice(1).forEach(({ index }, yearIndex) => {
         const transitionMiddle = REVEAL_SCROLL + (index - 0.5) * ROLE_SCROLL
@@ -227,6 +276,7 @@ export default function Experience() {
 
       return () => {
         observer.disconnect()
+        gsap.set(roleHeadings.filter(Boolean), { clearProps: 'transform,opacity,filter' })
         slides.forEach(slide => { slide.inert = false })
         section.removeAttribute('data-experience-horizontal')
       }
@@ -242,7 +292,7 @@ export default function Experience() {
       aria-labelledby="experience-heading"
       itemScope
       itemType="https://schema.org/ItemList"
-      style={{ '--experience-scroll-distance': (ANIMATED_SCROLL + FINAL_HOLD) * 100 + 'svh' }}
+      style={{ '--experience-scroll-distance': (TOTAL_ANIMATED_SCROLL + FINAL_HOLD) * 100 + 'svh' }}
     >
       <meta itemProp="name" content="Software Engineering Career History and Work Experience" />
       <meta itemProp="description" content="Software engineering roles spanning production web apps, real-time systems, and telecommunications." />
@@ -261,6 +311,8 @@ export default function Experience() {
             {YEAR_CHANGES.map(({ year, index }) => <span key={index} className="experience__year">{year}</span>)}
           </div>
         </div>
+        <div ref={topCurtainRef} className="experience__exit-curtain experience__exit-curtain--top" aria-hidden="true" />
+        <div ref={bottomCurtainRef} className="experience__exit-curtain experience__exit-curtain--bottom" aria-hidden="true" />
       </div>
 
       <dialog ref={dialogRef} className="experience__details-dialog" aria-labelledby="experience-details-heading">
