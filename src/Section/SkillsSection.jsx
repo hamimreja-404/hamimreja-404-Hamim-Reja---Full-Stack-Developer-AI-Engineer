@@ -1,362 +1,313 @@
-import React, { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  Layout, Server, BrainCircuit, CloudCog, Cpu, Briefcase, Sparkles,
-  Layers, Webhook, Bot, ScanFace, Workflow, Gauge,
-  CircuitBoard, Cable, Radio, PenTool, ImagePlus, Users, Headphones,
-  Lightbulb, Building2, PhoneCall, Plug, Video, ShieldCheck, Upload, Search, Goal
+  Sparkles, Layers, Webhook, Bot, ScanFace, Gauge,
+  CircuitBoard, Cable, Radio, PenTool, Users, Headphones,
+  Lightbulb, Building2, PhoneCall, Plug, Video, ShieldCheck, Upload, Search, Goal, Cpu,
 } from 'lucide-react';
+import './SkillsSection.css';
 
-// Needs these lucide-react imports:
-// import { Layout, Server, BrainCircuit, CloudCog, Cpu, Briefcase, Layers, Webhook, Bot, ScanFace,
-//   ScanSearch, Workflow, Gauge, CircuitBoard, Cable, Radio, PenTool, ImagePlus, Users, Headphones,
-//   Lightbulb, Building2, PhoneCall, Plug, Video, ShieldCheck, Upload, MapPin, Search, Rocket } from 'lucide-react';
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const DEV = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons';
 
-const SKILL_CATEGORIES = [
+const RING_CARDS = [
   {
     id: 'frontend',
     num: '01',
-    title: 'Frontend & UI Engineering',
-    // subtitle: 'Interactive interfaces, maps, design systems & smooth motion',
-    icon: Layout,
-    dot: 'bg-sky-500',
-    accent: 'text-sky-600 bg-sky-50 border-sky-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    style: 'dark',
+    label: 'Frontend',
+    title: 'Frontend & UI',
     skills: [
       { name: 'Next.js', logo: `${DEV}/nextjs/nextjs-original.svg` },
       { name: 'React.js', logo: `${DEV}/react/react-original.svg` },
       { name: 'TypeScript', logo: `${DEV}/typescript/typescript-original.svg` },
-      { name: 'JavaScript (ES6+)', logo: `${DEV}/javascript/javascript-original.svg` },
+      { name: 'JavaScript', logo: `${DEV}/javascript/javascript-original.svg` },
+      { name: 'HTML5 & CSS3', logo: `${DEV}/html5/html5-original.svg` },
+    ],
+  },
+  {
+    id: 'ui-motion',
+    num: '02',
+    style: 'light',
+    label: 'UI & Motion',
+    title: 'Motion & Maps',
+    skills: [
       { name: 'Tailwind CSS', logo: `${DEV}/tailwindcss/tailwindcss-original.svg` },
       { name: 'Redux', logo: `${DEV}/redux/redux-original.svg` },
       { name: 'Framer Motion', logo: 'https://cdn.simpleicons.org/framer' },
-      { name: 'HTML5 & CSS3', logo: `${DEV}/html5/html5-original.svg` },
       { name: 'Leaflet Maps', logo: 'https://cdn.simpleicons.org/leaflet' },
-      { name: 'WebRTC (Client)', logo: 'https://cdn.simpleicons.org/webrtc' },
+      { name: 'WebRTC', logo: 'https://cdn.simpleicons.org/webrtc' },
     ],
   },
   {
     id: 'backend',
-    num: '02',
-    title: 'Backend & Databases',
-    // subtitle: 'Real-time APIs, secure auth, file handling & full-stack architectures',
-    icon: Server,
-    dot: 'bg-emerald-500',
-    accent: 'text-emerald-600 bg-emerald-50 border-emerald-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    num: '03',
+    style: 'dark',
+    label: 'Backend',
+    title: 'Backend & Data',
     skills: [
       { name: 'Node.js', logo: `${DEV}/nodejs/nodejs-original.svg` },
       { name: 'Express.js', logo: `${DEV}/express/express-original.svg` },
       { name: 'MongoDB', logo: `${DEV}/mongodb/mongodb-original.svg` },
       { name: 'Prisma', logo: `${DEV}/prisma/prisma-original.svg` },
-      { name: 'SQL/MySQL', logo: `${DEV}/mysql/mysql-original.svg` },
-      { name: 'MERN Stack', icon: Layers, iconColor: 'text-emerald-600' },
-      { name: 'REST APIs', icon: Webhook, iconColor: 'text-emerald-600' },
-      { name: 'WebSockets', icon: Plug, iconColor: 'text-emerald-600' },
-      { name: 'WebRTC Signaling', icon: Video, iconColor: 'text-emerald-600' },
-      { name: 'JWT & Auth, Middleware', logo: 'https://cdn.simpleicons.org/jsonwebtokens' },
-      { name: 'RBAC', icon: ShieldCheck, iconColor: 'text-emerald-600' },
-      { name: 'Multer (File Uploads)', icon: Upload, iconColor: 'text-emerald-600' },
+      { name: 'SQL / MySQL', logo: `${DEV}/mysql/mysql-original.svg` },
+      { name: 'MERN Stack', icon: Layers },
+    ],
+  },
+  {
+    id: 'realtime',
+    num: '04',
+    style: 'light',
+    label: 'APIs & Auth',
+    title: 'Real-Time & Auth',
+    skills: [
+      { name: 'REST APIs', icon: Webhook },
+      { name: 'WebSockets', icon: Plug },
+      { name: 'WebRTC Signal', icon: Video },
+      { name: 'JWT & Auth', logo: 'https://cdn.simpleicons.org/jsonwebtokens' },
+      { name: 'RBAC', icon: ShieldCheck },
+      { name: 'Multer', icon: Upload },
     ],
   },
   {
     id: 'ai',
-    num: '03',
-    title: 'AI, Vision & Agents',
-    // subtitle: 'Real-time computer vision, LLMs & multi-step AI systems',
-    icon: BrainCircuit,
-    dot: 'bg-cyan-500',
-    accent: 'text-cyan-600 bg-cyan-50 border-cyan-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    num: '05',
+    style: 'dark',
+    label: 'AI & Vision',
+    title: 'AI & Agents',
     skills: [
       { name: 'YOLOv10', logo: 'https://cdn.simpleicons.org/yolo' },
       { name: 'OpenCV', logo: `${DEV}/opencv/opencv-original.svg` },
       { name: 'TensorFlow', logo: `${DEV}/tensorflow/tensorflow-original.svg` },
-      { name: 'Object Recognition', icon: Goal, iconColor: 'text-cyan-600' },
-      { name: 'Face Recognition', icon: ScanFace, iconColor: 'text-cyan-600' },
-      { name: 'Agentic AI Systems', icon: Bot, iconColor: 'text-cyan-600' },
+      { name: 'Object Recog.', icon: Goal },
+      { name: 'Face Recog.', icon: ScanFace },
+      { name: 'Agentic AI', icon: Bot },
     ],
   },
   {
     id: 'devops',
-    num: '04',
-    title: 'Cloud, DevOps & Web Vitals',
-    // subtitle: 'Containerization, cloud hosting, deployments & Core Web Vitals speed',
-    icon: CloudCog,
-    dot: 'bg-indigo-500',
-    accent: 'text-indigo-600 bg-indigo-50 border-indigo-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    num: '06',
+    style: 'light',
+    label: 'Cloud & Vitals',
+    title: 'Cloud & DevOps',
     skills: [
-      // { name: 'Docker', logo: `${DEV}/docker/docker-original.svg` },
-      // {
-      //   name: 'AWS',
-      //   logo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.15.1/icons/amazonwebservices/amazonwebservices-original-wordmark.svg',
-      // },
       { name: 'Vercel', logo: `${DEV}/vercel/vercel-original.svg` },
       { name: 'Linux', logo: 'https://cdn.simpleicons.org/linux/FCC624' },
       { name: 'Git', logo: `${DEV}/git/git-original.svg` },
       { name: 'GitHub', logo: `${DEV}/github/github-original.svg` },
-      // { name: 'CI/CD Pipelines', icon: Workflow, iconColor: 'text-indigo-600' },
-      { name: 'Performance', icon: Gauge, iconColor: 'text-indigo-600' },
-      { name: 'SEO', icon: Search, iconColor: 'text-indigo-600' },
+      { name: 'Performance', icon: Gauge },
+      { name: 'SEO', icon: Search },
     ],
   },
   {
-    id: 'hardware',
-    num: '05',
-    title: 'IoT, Embedded & Hardware',
-    // subtitle: 'Edge controllers, FPGA digital design & sensor protocols',
-    icon: Cpu,
-    dot: 'bg-violet-500',
-    accent: 'text-violet-600 bg-violet-50 border-violet-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    id: 'embedded',
+    num: '07',
+    style: 'dark',
+    label: 'IoT & Edge',
+    title: 'Embedded & IoT',
     skills: [
       { name: 'Raspberry Pi', logo: `${DEV}/raspberrypi/raspberrypi-original.svg` },
       { name: 'Arduino', logo: `${DEV}/arduino/arduino-original.svg` },
       { name: 'C++', logo: `${DEV}/cplusplus/cplusplus-original.svg` },
-      { name: 'Verilog HDL', logo: `${DEV}/verilog/verilog-original.svg` },
-      { name: 'Xilinx Vivado', logo: 'https://cdn.simpleicons.org/amd' },
-      { name: 'FPGA (Spartan-3E)', icon: CircuitBoard, iconColor: 'text-violet-600' },
-      { name: 'RTL Design', icon: Cpu, iconColor: 'text-violet-600' },
-      { name: 'UART / SPI / I2C Protocols', icon: Cable, iconColor: 'text-violet-600' },
-      { name: 'Sensors Interfacing', icon: Radio, iconColor: 'text-violet-600' },
+      { name: 'UART/SPI/I2C', icon: Cable },
+      { name: 'Sensors', icon: Radio },
     ],
   },
   {
-    id: 'soft',
-    num: '06',
-    title: 'Soft Skills & Business',
-    // subtitle: 'Content creation, client relationships & business growth',
-    icon: Briefcase,
-    dot: 'bg-amber-500',
-    accent: 'text-amber-600 bg-amber-50 border-amber-200',
-    tileHover: 'hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700',
+    id: 'fpga-biz',
+    num: '08',
+    style: 'light',
+    label: 'FPGA & Growth',
+    title: 'Hardware & Ops',
     skills: [
-      { name: 'Writing Blogs', icon: PenTool, iconColor: 'text-amber-600' },
-      // { name: 'Editing Blog Images', icon: ImagePlus, iconColor: 'text-amber-600' },
-      { name: 'Client Handling', icon: Users, iconColor: 'text-amber-600' },
-      { name: 'Technical Support', icon: Headphones, iconColor: 'text-amber-600' },
-      { name: 'Problem Solving', icon: Lightbulb, iconColor: 'text-amber-600' },
-      { name: 'Manage Business', icon: Building2, iconColor: 'text-amber-600' },
-      { name: 'Cold Calling', icon: PhoneCall, iconColor: 'text-amber-600' },
+      { name: 'Verilog HDL', logo: `${DEV}/verilog/verilog-original.svg` },
+      { name: 'Xilinx Vivado', logo: 'https://cdn.simpleicons.org/amd' },
+      { name: 'FPGA Spartan', icon: CircuitBoard },
+      { name: 'RTL Design', icon: Cpu },
+      { name: 'Client Ops', icon: Users },
+      { name: 'Tech Blogs', icon: PenTool },
     ],
   },
 ];
 
-const TOTAL_SKILLS = SKILL_CATEGORIES.reduce((sum, cat) => sum + cat.skills.length, 0);
-
-const SkillTile = ({ skill, tileHover }) => {
+function SkillGlyph({ skill }) {
   const [imgFailed, setImgFailed] = useState(false);
   const Icon = skill.icon || Sparkles;
 
-  return (
-    <div
-      className={`group flex items-center gap-3 rounded-xl border border-slate-200/85 bg-slate-50/75 px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-800/90 ${tileHover}`}
-    >
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-white transition-transform duration-200 group-hover:scale-105 dark:border-slate-700 dark:bg-white/95">
-        {skill.logo && !imgFailed ? (
-          <img
-            src={skill.logo}
-            alt={skill.name}
-            width="20"
-            height="20"
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="size-5 object-contain"
-          />
-        ) : (
-          <Icon className={`size-4.5 w-[18px] h-[18px] ${skill.iconColor || 'text-slate-600'}`} />
-        )}
-      </div>
+  if (skill.logo && !imgFailed) {
+    return (
+      <img
+        src={skill.logo}
+        alt=""
+        width="16"
+        height="16"
+        loading="lazy"
+        decoding="async"
+        onError={() => setImgFailed(true)}
+      />
+    );
+  }
 
-      <span className="text-[13.5px] sm:text-sm font-medium text-slate-800 group-hover:text-slate-950 dark:text-slate-200 dark:group-hover:text-white leading-snug">
-        {skill.name}
-      </span>
-    </div>
-  );
-};
+  return <Icon size={14} strokeWidth={2} aria-hidden="true" />;
+}
 
-const SkillsSection = () => {
-  const [activeCategory, setActiveCategory] = useState('all');
+export default function SkillsSection() {
   const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const pushRef = useRef(null);
+  const tiltRef = useRef(null);
+  const ringRef = useRef(null);
+  const haloRef = useRef(null);
+  const cardRefs = useRef([]);
 
-  const handleCategorySelect = (categoryId) => {
-    setActiveCategory(categoryId);
+  useGSAP(() => {
+    const media = gsap.matchMedia();
 
-    if (sectionRef.current) {
-      const targetY = sectionRef.current.getBoundingClientRect().top + window.scrollY;
-      if (Math.abs(window.scrollY - targetY) > 20) {
-        window.scrollTo({
-          top: targetY,
-          behavior: 'smooth',
+    media.add('(prefers-reduced-motion: no-preference) and (min-height: 32rem)', () => {
+      const section = sectionRef.current;
+      const stage = stageRef.current;
+      const push = pushRef.current;
+      const tilt = tiltRef.current;
+      const ring = ringRef.current;
+      const halo = haloRef.current;
+      const cards = cardRefs.current.filter(Boolean);
+      const step = 360 / RING_CARDS.length;
+
+      section.setAttribute('data-skills-ring', '');
+
+      function layout() {
+        // Wide continuous strip spanning ~84% of the screen width
+        const radius = Math.max(250, stage.clientWidth * 0.42);
+        const w = 2 * radius * Math.tan(Math.PI / RING_CARDS.length) + 2;
+        const h = gsap.utils.clamp(165, 220, stage.clientHeight * 0.25);
+
+        ring.style.setProperty('--ring-card-w', w + 'px');
+        ring.style.setProperty('--ring-card-h', h + 'px');
+
+        cards.forEach((el, i) => {
+          el.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`;
+        });
+        push.style.transform = `translateZ(${-radius}px)`;
+      }
+
+      function shade() {
+        const r = Number(gsap.getProperty(ring, 'rotationY')) || 0;
+        cards.forEach((el, i) => {
+          const a = ((i * step + r) * Math.PI) / 180;
+          const facing = (Math.cos(a) + 1) / 2;
+          el.style.filter = `brightness(${0.35 + facing * 0.65})`;
         });
       }
-    }
-  };
 
-  const visibleCategories =
-    activeCategory === 'all'
-      ? SKILL_CATEGORIES
-      : SKILL_CATEGORIES.filter((cat) => cat.id === activeCategory);
+      layout();
+      gsap.set(tilt, { rotationX: -8, rotationZ: -4 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onRefresh: () => {
+            layout();
+            shade();
+          },
+        },
+        onUpdate: shade,
+      });
+
+      // Keep the band centered and only rotate the strip + subtle background halo
+      tl.to(ring, { rotationY: -360, duration: 4 }, 0)
+        .to(halo, { rotation: 90, duration: 4 }, 0);
+
+      shade();
+
+      const observer = new ResizeObserver(() => ScrollTrigger.refresh(true));
+      observer.observe(stage);
+
+      return () => {
+        observer.disconnect();
+        tl.kill();
+        gsap.set([tilt, ring, halo], { clearProps: 'all' });
+        push.style.transform = '';
+        cards.forEach(el => {
+          el.style.transform = '';
+          el.style.filter = '';
+        });
+        section.removeAttribute('data-skills-ring');
+      };
+    }, sectionRef.current);
+
+    return () => media.revert();
+  }, { scope: sectionRef });
 
   return (
     <section
       id="skills"
       ref={sectionRef}
-      aria-label="Software Engineering Technical Skills and Core Competencies"
+      aria-labelledby="skills-heading"
       itemScope
       itemType="https://schema.org/ItemList"
-      className="relative bg-slate-50 py-20 sm:py-24 lg:py-28 border-t border-slate-200/80 text-slate-900 dark:bg-slate-950 dark:border-slate-800/80 dark:text-slate-100"
+      className="skills-ring"
     >
-      <meta itemProp="name" content="Software Engineering Technical Skills and Tech Stack" />
-      <meta itemProp="description" content="Technical proficiencies in Next.js, React, Node.js, TypeScript, Distributed Backends, WebRTC, Databases, and Cloud Architecture." />
-      <div className="absolute inset-0 bg-tech-grid opacity-30 pointer-events-none" />
+      <meta itemProp="name" content="Technical Skills and Engineering Capabilities" />
+      <meta
+        itemProp="description"
+        content="Full-stack engineering, distributed backends, edge AI, embedded hardware, and production DevOps capabilities."
+      />
 
-      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Hand Side: My Skills & Interactive Category Index */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-1.5 text-xs font-medium tracking-wide text-cyan-700 dark:border-slate-800 dark:bg-slate-900 dark:text-cyan-300">
-              Tech Stack &amp; Capabilities
-            </div>
+      <div ref={stageRef} className="skills-ring__stage">
+        <div className="skills-ring__bg-fx" aria-hidden="true">
+          <div ref={haloRef} className="skills-ring__halo" />
+          <div className="skills-ring__halo skills-ring__halo--inner" />
+        </div>
 
-            <div className="space-y-3">
-              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white">
-                My Skills
-              </h2>
-              <p className="text-[15px] sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                Full-stack engineer building real-time, secure and scalable products: WebSocket/WebRTC backends, role-based APIs and fast Next.js frontends, deployed end to end.
-              </p>
-            </div>
+        <header className="skills-ring__header">
+          <p className="skills-ring__eyebrow">01 — 08 // Technical Stack</p>
+          <h2 id="skills-heading" className="skills-ring__title">
+            My Skills
+          </h2>
+        </header>
 
-            {/* Quick metrics bar */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/90">
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{SKILL_CATEGORIES.length}</p>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Skill Categories</p>
-              </div>
-              <div className="rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/90">
-                <p className="text-2xl font-bold tracking-tight text-cyan-600 dark:text-cyan-400">{TOTAL_SKILLS}+</p>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tools &amp; Strengths</p>
-              </div>
-            </div>
-
-            {/* Interactive Category Selector */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 space-y-1 dark:border-slate-800 dark:bg-slate-900/90">
-              <button
-                type="button"
-                onClick={() => handleCategorySelect('all')}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-all ${activeCategory === 'all'
-                    ? 'bg-slate-900 text-white dark:bg-cyan-500 dark:text-slate-950'
-                    : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-slate-800'
-                  }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <span
-                    className={`size-2 rounded-full ${activeCategory === 'all' ? 'bg-cyan-400 dark:bg-slate-950' : 'bg-slate-300 dark:bg-slate-600'
-                      }`}
-                  />
-                  <span>All Categories</span>
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-mono ${activeCategory === 'all'
-                      ? 'bg-white/15 text-white dark:bg-slate-950/20 dark:text-slate-950'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                    }`}
-                >
-                  {TOTAL_SKILLS}
-                </span>
-              </button>
-
-              {SKILL_CATEGORIES.map((category) => {
-                const isSelected = activeCategory === category.id;
-
-                return (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => handleCategorySelect(category.id)}
-                    className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-all ${isSelected
-                        ? 'bg-cyan-50 text-cyan-950 border border-cyan-200/90 dark:bg-cyan-950/60 dark:text-cyan-200 dark:border-cyan-800'
-                        : 'text-slate-700 border border-transparent hover:bg-slate-100/80 dark:text-slate-300 dark:hover:bg-slate-800/80'
-                      }`}
+        <div className="skills-ring__scene">
+          <div ref={pushRef} className="skills-ring__push">
+            <div ref={tiltRef} className="skills-ring__tilt">
+              <div ref={ringRef} className="skills-ring__ring">
+                {RING_CARDS.map((card, index) => (
+                  <article
+                    key={card.id}
+                    ref={el => { cardRefs.current[index] = el; }}
+                    className={`skills-ring__card skills-ring__card--${card.style}`}
                   >
-                    <span className="flex items-center gap-2.5 truncate">
-                      <span className={`size-2 shrink-0 rounded-full ${category.dot}`} />
-                      <span className="truncate">{category.title}</span>
-                    </span>
-                    <span
-                      className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-xs font-mono ${isSelected
-                          ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/70 dark:text-cyan-200'
-                          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                        }`}
-                    >
-                      {String(category.skills.length).padStart(2, '0')}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Right Hand Side: Grouped by Category with Logos */}
-          <div className="lg:col-span-7 space-y-5">
-            <AnimatePresence mode="popLayout">
-              {visibleCategories.map((category) => {
-                const Icon = category.icon;
-
-                return (
-                  <motion.div
-                    layout
-                    key={category.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="rounded-3xl border border-slate-200/90 bg-white/95 p-5 sm:p-6 transition-all duration-200 hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700 dark:border-slate-800 dark:bg-slate-900/85"
-                  >
-                    <div className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
-                      <div className="flex items-start gap-3.5">
-                        <div
-                          className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border ${category.accent}`}
-                        >
-                          <Icon className="size-5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[18px] mt-1 font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                              {category.num}
-                            </span>
-                            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                              {category.title}
-                            </h3>
-                          </div>
-                          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">{category.subtitle}</p>
-                        </div>
-                      </div>
-
-                      <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-mono font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        {String(category.skills.length).padStart(2, '0')} items
-                      </span>
+                    <div className="skills-ring__card-head">
+                      <h3 className="skills-ring__card-title">{card.title}</h3>
+                      <small className="skills-ring__card-meta">
+                        {card.num} / {card.label}
+                      </small>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {category.skills.map((skill) => (
-                        <SkillTile key={skill.name} skill={skill} tileHover={category.tileHover} />
+                    <ul className="skills-ring__list">
+                      {card.skills.map(skill => (
+                        <li key={skill.name} className="skills-ring__item">
+                          <span className="skills-ring__logo">
+                            <SkillGlyph skill={skill} />
+                          </span>
+                          <span className="skills-ring__name">{skill.name}</span>
+                        </li>
                       ))}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default SkillsSection;
+}
