@@ -30,7 +30,8 @@ export const PROJECTS_DATA = [
     impactMetric: '4,000+ Users · 15+ Clients · ₹0 Ads · 500% ROI',
     year: '2026 — Present',
     coverImage: '/Projects/DigitalNimantran/1.webp',
-    tech: ['Next.ts', 'MongoDB', 'Tailwind CSS', 'Framer Motion', 'Technical SEO', 'Vercel'],
+    video: '',
+    tech: ['Next.js', 'MongoDB', 'Tailwind CSS', 'Framer Motion', 'Technical SEO', 'Vercel'],
     features: [
       'Animated envelope-opening video that reveals the invitation, turning a simple WhatsApp share into a memorable first impression',
       'Cinematic animated hero section featuring the bride and groom names, wedding details and event schedule',
@@ -49,7 +50,7 @@ export const PROJECTS_DATA = [
       'Problem: Chaotic guest management. Built an automated RSVP tracking pipeline with instant headcount confirmation and live location mapping.',
       'Role: Sole creator owning the entire lifecycle—market validation, UI/UX in Figma, MongoDB schema design, Next.js SSR build, and deployment.',
       'Tech Stack: Next.js, React.js, Node.js, MongoDB, Tailwind CSS, Vercel Edge Network, and Technical SEO.',
-      'Result: Scaled organically to [4,000+ unique visitors] and [15+ paying clients] within [3 months] with [₹0 marketing spend], yielding [500% ROI].',
+      'Result: Scaled organically to 4,000+ unique visitors and 15+ paying clients within 3 months with ₹0 marketing spend, yielding 500% ROI.',
     ],
     gallery: [
       {
@@ -109,6 +110,7 @@ export const PROJECTS_DATA = [
     impactMetric: 'Video / Audio Consultations · Real time Chat · 3-Step Booking · Manage Medical History ',
     year: '2026',
     coverImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80',
+    video: '',
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'WebSockets', 'WebRTC', 'Co-turn', 'Razorpay'],
     features: [
       'Mobile-first 3-step appointment booking with doctor-configurable slot durations (15/20/30 min) and a race-condition-safe schema that prevents double-booking',
@@ -127,7 +129,7 @@ export const PROJECTS_DATA = [
       'Problem: Dropped calls & complex booking. Built a 3-step mobile booking flow with custom slot increments (15/20/30 mins) and integrated WebRTC with STUN/TURN traversal for reliable cross-network video.',
       'Role: Owned full lifecycle from database schema design and Figma UI prototypes to backend signaling and frontend client implementation.',
       'Tech Stack: Next.js, React.js, Node.js, Express.js, MongoDB, WebSockets, WebRTC, STUN/TURN, Razorpay.',
-      'Result: Successfully deployed to production supporting [500+ completed consultations] with video latency under [150 ms] and automated payment settlement.',
+      'Result: Successfully deployed to production supporting 500+ completed consultations with video latency under 150 ms and automated payment settlement.',
     ],
     gallery: [
       {
@@ -170,6 +172,7 @@ export const PROJECTS_DATA = [
     impactMetric: 'Geofence Verified · Instant Reports · Dynamic Shifts · Live Update',
     year: '2026',
     coverImage: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop&q=80',
+    video: '',
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Geolocation API', 'RBAC', 'Brevo', 'Excel Export'],
     features: [
       'Multi-tenant Role-Based Access Control (RBAC) with separate Admin and Employee permissions, so each organization manages its own staff, locations and policies',
@@ -189,7 +192,7 @@ export const PROJECTS_DATA = [
       'Problem: Proxy clock-ins & manual payroll delays. Built client-side geolocation validation against configured office boundaries and automated magic-link authentication via Brevo.',
       'Role: Full-Stack Engineer implementing role-based authentication, MongoDB indexing for fast shift queries, and backend Excel streaming.',
       'Tech Stack: Next.js, React.js, Node.js, Express.js, MongoDB, Geolocation API, RBAC, Brevo, Excel Export.',
-      'Result: Deployed across [5 organizational branches serving 250+ employees], cutting monthly payroll tabulation time from [3 days to < 10 seconds].',
+      'Result: Deployed across 5 organizational branches serving 250+ employees, cutting monthly payroll tabulation time from 3 days to < 10 seconds.',
     ],
     gallery: [
       {
@@ -232,9 +235,10 @@ export const PROJECTS_DATA = [
     accentBorder: 'border-violet-300',
     title: 'Drishti — Ultra-Low-Latency Edge AI Smart Glasses',
     subtitle: 'Lead Systems & AI Engineer: Built a ₹2,960 fully offline wearable AI device with 48.3 ms edge latency, delivering obstacle detection and facial recognition.',
-    impactMetric: '₹2,960 Hardware · 48.3 ms Latency · Collision Aleart' ,
+    impactMetric: '₹2,960 Hardware · 48.3 ms Latency · Collision Alert' ,
     year: '2025 — 2026',
-    coverImage: 'https://res.cloudinary.com/dm01lhkax/image/upload/v1770918280/Drishti_gdfyxu.jpg',
+    coverImage: '/Projects/Drishti/1.webp',
+    video: '',
     tech: ['Kotlin', 'TensorFlow Lite', 'YOLOv11n', 'MobileFaceNet', 'Raspberry Pi Zero 2W', 'UDP Sockets', 'Sensor Fusion', 'AES-256'],
     features: [
       'Low-latency UDP telemetry and frame streaming between Raspberry Pi Zero 2W and Android phone',
@@ -248,17 +252,22 @@ export const PROJECTS_DATA = [
     solution:
       'Lead Systems & AI Engineer — designed a split edge-computing architecture streaming camera and ultrasonic frames over UDP from a ₹2,960 Raspberry Pi node to the user\'s phone, executing parallel on-device YOLOv11n and MobileFaceNet models completely offline.',
     highlights: [
-      'Problem: High hardware cost. Offloaded neural inference to the user\'s smartphone via low-overhead UDP sockets, lowering hardware bill-of-materials to just [₹2,960].',
+      'Problem: High hardware cost. Offloaded neural inference to the user\'s smartphone via low-overhead UDP sockets, lowering hardware bill-of-materials to just ₹2,960.',
       'Problem: Cloud latency & privacy. 100% offline inference pipeline with biometric templates encrypted locally via AES-256.',
-      'Problem: Safety-critical compute latency. NMS-free YOLOv11n pipeline achieving [48.3 ms end-to-end latency], well below the [100 ms human reaction threshold].',
+      'Problem: Safety-critical compute latency. NMS-free YOLOv11n pipeline achieving 48.3 ms end-to-end latency, well below the 100 ms human reaction threshold.',
       'Problem: Audio cognitive overload. Designed a state-machine VoiceManager with priority queueing and cooldown filters to prevent alert fatigue.',
-      'Role & Result: Architected full system from hardware schematic to Android Kotlin client, achieving [87.3% mAP detection accuracy] at [48.3 ms latency].',
+      'Role & Result: Architected full system from hardware schematic to Android Kotlin client, achieving 87.3% mAP detection accuracy at 48.3 ms latency.',
     ],
     gallery: [
       {
         type: 'image',
-        src: 'https://res.cloudinary.com/dm01lhkax/image/upload/v1770918280/Drishti_gdfyxu.jpg',
+        src: '/Projects/Drishti/1.webp',
         caption: 'Drishti AI Glasses: wearable node prototype with Pi Zero 2W & ultrasonic sensor',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/2.webp',
+        caption: 'Drishti edge-AI inference and real-time obstacle alert workflow',
       },
       {
         type: 'architecture',
@@ -296,7 +305,8 @@ export const PROJECTS_DATA = [
     impactMetric: '99.9% Uptime · <2h Issue SLA · Idea to Live in One Day',
     year: '2026 — Present',
     coverImage: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&auto=format&fit=crop&q=80',
-    tech: ['Next.ts', 'Node.js', 'MongoDB', 'GA4', 'Meta Pixel', 'REST APIs', 'Technical SEO'],
+    video: '',
+    tech: ['Next.js', 'Node.js', 'MongoDB', 'GA4', 'Meta Pixel', 'REST APIs', 'Technical SEO'],
     features: [
       'Complete ownership of a live EdTech platform: maintaining the codebase, fixing production issues and keeping the site available 24x7',
       'Direct client communication to gather requirements, clarify content changes and share progress, with every update tested before it goes live',
@@ -313,7 +323,7 @@ export const PROJECTS_DATA = [
       'Problem: Zero visibility into student checkout and enrollment drop-offs. Fix: Architected GA4 and Meta Pixel event pipelines across client interfaces and backend endpoints.',
       'Role: Full-Stack SDE managing core frontend course modules, database operations, third-party library upgrades, and live incident triage.',
       'Tech Stack: Next.js, React.js, Node.js, Express, MongoDB, GA4, Meta Pixel, REST APIs, Vercel.',
-      'Result: Sustained 24x7 high availability for [1,000+ daily active students] while resolving critical production tickets with an average SLA of [< 2 hours].',
+      'Result: Sustained 24x7 high availability for 1,000+ daily active students while resolving critical production tickets with an average SLA of < 2 hours.',
     ],
     gallery: [
       {
@@ -357,7 +367,7 @@ export const PROJECTS_DATA = [
     impactMetric: 'Automated Brevo · 24x7 Live · Idea to Live in One Day',
     year: '2026 — Present',
     coverImage: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&auto=format&fit=crop&q=80',
-    tech: ['Next.ts', 'Node.js', 'Express.js', 'Brevo API', 'MongoDB', 'REST APIs', 'Tailwind CSS'],
+    tech: ['Next.js', 'Node.js', 'Express.js', 'Brevo API', 'MongoDB', 'REST APIs', 'Tailwind CSS'],
       features: [
       'Brevo transactional email service integrated end to end, sending automated emails & manual emails',
       'New dashboard pages for easy donation tracking, giving admins a clear view of donations received without digging through records',
@@ -374,7 +384,7 @@ export const PROJECTS_DATA = [
       'Problem: High manual overhead and lost student admission notices. Built automated transactional email triggers for admissions, exam notifications, and receipt generation.',
       'Role: Full-stack engineer responsible for email service integration, database maintenance, UI bug fixing, and weekly stakeholder alignment.',
       'Tech Stack: React.js, Node.js, Express.js, Brevo (Sendinblue) API, MongoDB, REST APIs, Tailwind CSS.',
-      'Result: Automated communications for [1,000+ active students], reducing notification latency from [several days to under 5 seconds] with [99%+ delivery rate].',
+      'Result: Automated communications for 1,000+ active students, reducing notification latency from several days to under 5 seconds with 99%+ delivery rate.',
     ],
     gallery: [
       {
@@ -418,7 +428,7 @@ export const PROJECTS_DATA = [
     impactMetric: 'Idea to live in one day · 24x7 Live',
     year: '2026 — Present',
     coverImage: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&auto=format&fit=crop&q=80',
-    tech: ['Next.ts', 'React.ts', 'Node.ts', 'MongoDB', 'GA4', 'Meta Pixel', 'Tailwind CSS', 'Technical SEO'],
+    tech: ['Next.js', 'React.js', 'Node.js', 'MongoDB', 'GA4', 'Meta Pixel', 'Tailwind CSS', 'Technical SEO'],
     features: [
       'Forgot-password flow built end to end, with frontend screens, backend APIs and secure reset emails sent through the Brevo mail service',
       'New dashboard features designed and built on both frontend and backend, tested before release so admins can use them right away',
@@ -435,7 +445,7 @@ export const PROJECTS_DATA = [
       'Problem: High mobile bounce rate and unmeasured registration drop-offs. Re-architected course catalog with optimized asset delivery and integrated granular GA4 event funnels.',
       'Role: Full-Stack Engineer leading frontend performance optimization, UI bug fixes, and continuous technical SEO enhancements.',
       'Tech Stack: Next.js, React.js, Node.js, MongoDB, GA4, Meta Pixel, Tailwind CSS, Technical SEO.',
-      'Result: Cut page load times by [40%], supported [1,000+ daily active visitors], and resolved [100% of critical tickets in < 2 hours].',
+      'Result: Cut page load times by 40%, supported 1,000+ daily active visitors, and resolved 100% of critical tickets in < 2 hours.',
     ],
     gallery: [
       {
@@ -495,7 +505,7 @@ export const PROJECTS_DATA = [
       'Problem: Payment drop-offs and inconsistent checkout error recovery. Implemented idempotent payment verification and informative client-side transaction state handling.',
       'Role: Full-Stack Engineer managing live payment integrations, product catalog updates, and cloud uptime.',
       'Tech Stack: React.js, Node.js, Express.js, MongoDB, Razorpay API, GA4, Technical SEO.',
-      'Result: Processed transactions for [1,000+ monthly active shoppers] with a [99.8% payment success rate] and zero reconciliation discrepancies.',
+      'Result: Processed transactions for 1,000+ monthly active shoppers with a 99.8% payment success rate and zero reconciliation discrepancies.',
     ],
     gallery: [
       {
@@ -539,7 +549,7 @@ export const PROJECTS_DATA = [
     impactMetric: '24x7 Live · Idea to Live in One Day · Client Meetings · Owning end to end solutions',
     year: '2026 — Present',
     coverImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
-    tech: ['Next.ts', 'React.js', 'Node.js', 'MongoDB', 'GA4', 'Meta Pixel', 'Tailwind CSS', 'Brevo', 'AWS', 'Digital Ocean', 'Writing Techinical Blogs', 'Technical SEO'],
+    tech: ['Next.js', 'React.js', 'Node.js', 'MongoDB', 'GA4', 'Meta Pixel', 'Tailwind CSS', 'Brevo', 'AWS', 'Digital Ocean', 'Technical Blogging', 'Technical SEO'],
         features: [
       'New features built on request, from understanding the client\'s requirement to delivering working frontend screens and backend APIs',
       'Direct client communication throughout each task: gathering requirements, confirming changes and sharing progress updates until release',
@@ -556,7 +566,7 @@ export const PROJECTS_DATA = [
       'Problem: Inflexible legacy pages slowing down business project launches. Designed and deployed a component-driven showcase architecture with dynamic filtering and fast SSR rendering.',
       'Role: Frontend & Full-Stack Engineer leading feature sprints, cross-device testing, and weekly client deliverables.',
       'Tech Stack: Next.js, React.js, Node.js, MongoDB, Tailwind CSS, GA4, Technical SEO.',
-      'Result: Shipped [10+ high-converting service modules] while sustaining [95+ Lighthouse scores] for [1,000+ monthly enterprise visitors].',
+      'Result: Shipped 10+ high-converting service modules while sustaining 95+ Lighthouse scores for 1,000+ monthly enterprise visitors.',
     ],
     gallery: [
       {

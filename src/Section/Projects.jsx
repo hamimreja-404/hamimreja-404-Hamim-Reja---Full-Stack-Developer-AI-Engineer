@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ExternalLink } from 'lucide-react'
+import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { PROJECTS_DATA } from '@/data/projectsData'
 import './Projects.css'
 
@@ -20,72 +21,40 @@ const FEATURED_PROJECTS = FEATURED_IDS
   .map(id => PROJECTS_DATA.find(item => item.id === id))
   .filter(Boolean)
 
-const FORMAT_BY_ID = {
-  'attendsync-internship': 'mobile',
-  'drishti-fyp': 'hardware',
-}
+const REVEAL_SCROLL = 0.68
+const STEP_HOLD = 0.42
+const STEP_TRANSITION = 0.96
+const FINAL_HOLD = 0.45
+const STEP_STRIDE = STEP_HOLD + STEP_TRANSITION
+const TRANSITIONS_SCROLL = STEP_STRIDE * Math.max(0, FEATURED_PROJECTS.length - 1)
+const ANIMATED_SCROLL = REVEAL_SCROLL + TRANSITIONS_SCROLL
 
-const REVEAL_SCROLL = 0.72
-const PROJECT_STEP_SCROLL = 0.85
-const FINAL_HOLD = 0.25
-const WIPE_SCROLL = PROJECT_STEP_SCROLL * Math.max(1, FEATURED_PROJECTS.length - 1)
-const ANIMATED_SCROLL = REVEAL_SCROLL + WIPE_SCROLL
-
-function ProjectStudioSlide({ project }) {
-  const format = FORMAT_BY_ID[project.id] || 'web'
-
-  if (format === 'hardware') {
-    return (
-      <div className="projects__studio projects__studio--hardware">
-        <img
-          src={project.coverImage}
-          alt={project.title}
-          className="projects__media"
-          loading="lazy"
-        />
-        <div className="projects__hud-tags">
-          <span className="projects__hud-tag">48.3 ms Edge Latency</span>
-          <span className="projects__hud-tag">₹2,960 Hardware BOM</span>
-          <span className="projects__hud-tag">100% Offline AI</span>
-        </div>
-      </div>
-    )
-  }
-
-  if (format === 'mobile') {
-    return (
-      <div className="projects__studio projects__studio--mobile">
-        <div className="projects__phone-shell">
-          <img
-            src={project.coverImage}
-            alt={project.title}
-            className="projects__media"
-            loading="lazy"
-          />
-        </div>
-        <div className="projects__mobile-specs">
-          <span className="projects__mobile-spec">Geofenced Punch-In / Out</span>
-          <span className="projects__mobile-spec">Admin &amp; Employee Portals</span>
-          <span className="projects__mobile-spec">Real-Time Shift &amp; Excel Reports</span>
-        </div>
-      </div>
-    )
-  }
+function ProjectMediaSurface({ project, videoRef }) {
+  const hasVideo = Boolean(project.video)
 
   return (
-    <div className="projects__studio">
-      <div className="projects__browser-bar" aria-hidden="true">
-        <span className="projects__browser-dot" />
-        <span className="projects__browser-dot" />
-        <span className="projects__browser-dot" />
-        <span className="projects__browser-url">/{project.slug}</span>
-      </div>
-      <img
-        src={project.coverImage}
-        alt={project.title}
-        className="projects__media"
-        loading="lazy"
-      />
+    <div className="projects__media-surface">
+      {hasVideo ? (
+        <video
+          ref={videoRef}
+          src={project.video}
+          poster={project.coverImage}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-label={`${project.shortTitle} — ${project.categoryLabel} demo video by Hamim Reja`}
+          className="projects__media"
+        />
+      ) : (
+        <img
+          src={project.coverImage}
+          alt={`${project.shortTitle} — ${project.categoryLabel} project built by Hamim Reja`}
+          className="projects__media projects__media--motion"
+          loading="lazy"
+        />
+      )}
     </div>
   )
 }
@@ -95,105 +64,208 @@ export default function Projects() {
   const stageRef = useRef(null)
   const headingRef = useRef(null)
   const showcaseRef = useRef(null)
-  const slideRefs = useRef([])
+  const detailRefs = useRef([])
+  const mediaRefs = useRef([])
+  const videoRefs = useRef([])
   const dialogRef = useRef(null)
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [detailsProject, setDetailsProject] = useState(null)
-
-  const activeProject = FEATURED_PROJECTS[activeIndex] || FEATURED_PROJECTS[0]
 
   function openDetails(project) {
     setDetailsProject(project)
     dialogRef.current?.showModal()
   }
 
-  function scrollToProject(index) {
-    const section = sectionRef.current
-    const stage = stageRef.current
-    if (!section || !stage) return
-    const targetProgress = (REVEAL_SCROLL + index * PROJECT_STEP_SCROLL) / ANIMATED_SCROLL
-    const startY = section.offsetTop
-    const endY = startY + stage.clientHeight * ANIMATED_SCROLL
-    const scrollY = startY + (endY - startY) * targetProgress
-    window.scrollTo({ top: scrollY, behavior: 'smooth' })
-  }
+  // Keep only the active project's video playing for smooth frame rates
+  useEffect(() => {
+    videoRefs.current.forEach((video, index) => {
+      if (!video) return
+      if (index === activeIndex) {
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    })
+  }, [activeIndex])
 
   useGSAP(() => {
     const media = gsap.matchMedia()
 
-    media.add('(prefers-reduced-motion: no-preference) and (min-height: 32rem)', () => {
+    media.add('(prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 34rem)', () => {
       const section = sectionRef.current
       const stage = stageRef.current
       const title = headingRef.current
       const showcase = showcaseRef.current
-      const slides = slideRefs.current.filter(Boolean)
-
-      const dockedTitleScale = () => {
-        const titleFontSize = Number.parseFloat(getComputedStyle(title).fontSize)
-        const targetFontSize = gsap.utils.clamp(60, 160, stage.clientWidth * 0.1)
-        return Math.min(targetFontSize / titleFontSize, (stage.clientWidth - 32) / title.offsetWidth)
-      }
+      const details = detailRefs.current.filter(Boolean)
+      const mediaCards = mediaRefs.current.filter(Boolean)
+      const totalScrollUnits = ANIMATED_SCROLL + FINAL_HOLD
 
       function syncProject({ progress }) {
-        const time = progress * ANIMATED_SCROLL
-        const currentPos = gsap.utils.clamp(
-          0,
-          FEATURED_PROJECTS.length - 1,
-          (time - REVEAL_SCROLL) / PROJECT_STEP_SCROLL,
-        )
-        setActiveIndex(Math.round(currentPos))
+        const time = progress * totalScrollUnits
+        const raw = (time - REVEAL_SCROLL) / STEP_STRIDE
+        const nextIndex = gsap.utils.clamp(0, FEATURED_PROJECTS.length - 1, Math.round(raw))
+        setActiveIndex(nextIndex)
       }
 
       section.setAttribute('data-projects-showcase', '')
 
-      slides.forEach((slide, index) => {
-        gsap.set(slide, {
+      details.forEach((el, index) => {
+        gsap.set(el, {
+          y: 56,
+          autoAlpha: 0,
           zIndex: index + 1,
-          clipPath: index === 0 ? 'inset(0% 0 0 0)' : 'inset(100% 0 0 0)',
         })
       })
 
-      const motion = gsap.timeline({
+      mediaCards.forEach((el, index) => {
+        gsap.set(el, {
+          yPercent: 72,
+          scale: 0.58,
+          autoAlpha: 0,
+          zIndex: index + 1,
+          transformOrigin: '50% 75%',
+        })
+      })
+
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: () => 'top top',
-          end: () => '+=' + stage.clientHeight * ANIMATED_SCROLL,
-          scrub: true,
+          start: 'top top',
+          end: () => '+=' + stage.clientHeight * totalScrollUnits,
+          scrub: 0.6,
           invalidateOnRefresh: true,
           onRefresh: syncProject,
           onUpdate: syncProject,
         },
       })
-        .to(title, {
-          y: () => {
-            const topInset = gsap.utils.clamp(16, 36, stage.clientHeight * 0.03)
-            return topInset + (title.offsetHeight * dockedTitleScale() - stage.clientHeight) / 2
-          },
-          scale: dockedTitleScale,
-          duration: REVEAL_SCROLL,
-          ease: 'power2.inOut',
-        }, 0)
-        .fromTo(showcase,
-          { autoAlpha: 0, y: 28 },
-          { autoAlpha: 1, y: 0, duration: 0.32, ease: 'power2.out' },
-          0.46,
+
+      // 1. Opening "Projects" title moves up/scales and disappears completely
+      tl.to(
+        title,
+        {
+          y: -70,
+          scale: 1.14,
+          autoAlpha: 0,
+          duration: REVEAL_SCROLL * 0.68,
+          ease: 'power2.in',
+        },
+        0,
+      )
+        .fromTo(
+          showcase,
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.2, ease: 'power1.out' },
+          REVEAL_SCROLL * 0.34,
         )
 
-      slides.slice(1).forEach((slide, idx) => {
-        motion.to(slide, {
-          clipPath: 'inset(0% 0 0 0)',
-          duration: PROJECT_STEP_SCROLL,
-          ease: 'none',
-        }, REVEAL_SCROLL + idx * PROJECT_STEP_SCROLL)
+      // 2. First project rises from bottom to center (left text + right video small -> full 50%)
+      if (mediaCards[0]) {
+        tl.to(
+          mediaCards[0],
+          {
+            yPercent: 0,
+            scale: 1,
+            autoAlpha: 1,
+            duration: REVEAL_SCROLL * 0.65,
+            ease: 'power2.out',
+          },
+          REVEAL_SCROLL * 0.35,
+        )
+      }
+      if (details[0]) {
+        tl.to(
+          details[0],
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: REVEAL_SCROLL * 0.55,
+            ease: 'power2.out',
+          },
+          REVEAL_SCROLL * 0.45,
+        )
+      }
+
+      // 3. Scroll transitions: sequential text handoff (zero overlap) + video shrink-top / grow-bottom
+      FEATURED_PROJECTS.slice(0, -1).forEach((_, idx) => {
+        const startAt = REVEAL_SCROLL + STEP_HOLD + idx * STEP_STRIDE
+
+        if (mediaCards[idx]) {
+          tl.to(
+            mediaCards[idx],
+            {
+              yPercent: -72,
+              scale: 0.58,
+              autoAlpha: 0,
+              transformOrigin: '50% 20%',
+              duration: STEP_TRANSITION,
+              ease: 'power2.inOut',
+            },
+            startAt,
+          )
+        }
+
+        // Old text exits completely during first 44% of the transition
+        if (details[idx]) {
+          tl.to(
+            details[idx],
+            {
+              y: -56,
+              autoAlpha: 0,
+              duration: STEP_TRANSITION * 0.44,
+              ease: 'power2.in',
+            },
+            startAt,
+          )
+        }
+
+        if (mediaCards[idx + 1]) {
+          tl.fromTo(
+            mediaCards[idx + 1],
+            {
+              yPercent: 72,
+              scale: 0.58,
+              autoAlpha: 0,
+              transformOrigin: '50% 80%',
+            },
+            {
+              yPercent: 0,
+              scale: 1,
+              autoAlpha: 1,
+              duration: STEP_TRANSITION,
+              ease: 'power2.inOut',
+            },
+            startAt,
+          )
+        }
+
+        // New text enters only after old text has fully disappeared (starts at 52%)
+        if (details[idx + 1]) {
+          tl.fromTo(
+            details[idx + 1],
+            {
+              y: 56,
+              autoAlpha: 0,
+            },
+            {
+              y: 0,
+              autoAlpha: 1,
+              duration: STEP_TRANSITION * 0.48,
+              ease: 'power2.out',
+            },
+            startAt + STEP_TRANSITION * 0.52,
+          )
+        }
       })
+
+      tl.to({}, { duration: FINAL_HOLD })
 
       const observer = new ResizeObserver(() => ScrollTrigger.refresh(true))
       observer.observe(stage)
 
       return () => {
         observer.disconnect()
-        slides.forEach(slide => gsap.set(slide, { clearProps: 'clipPath,zIndex' }))
+        gsap.set([...details, ...mediaCards, title], { clearProps: 'all' })
         section.removeAttribute('data-projects-showcase')
       }
     }, sectionRef.current)
@@ -212,7 +284,10 @@ export default function Projects() {
       style={{ '--projects-scroll-distance': (ANIMATED_SCROLL + FINAL_HOLD) * 100 + 'svh' }}
     >
       <meta itemProp="name" content="Selected Production Software and Hardware Projects" />
-      <meta itemProp="description" content="Selected software engineering, SaaS, mobile, and edge AI hardware projects built by Hamim Reja." />
+      <meta
+        itemProp="description"
+        content="Selected software engineering, SaaS, mobile, and edge AI hardware projects built by Hamim Reja."
+      />
 
       <div className="projects__stage" ref={stageRef}>
         <header className="projects__opening">
@@ -222,81 +297,108 @@ export default function Projects() {
         </header>
 
         <div ref={showcaseRef} className="projects__showcase">
-          <div className="projects__rail projects__rail--left" aria-label="Project quick navigation">
-            {FEATURED_PROJECTS.map((project, index) => (
-              <button
-                key={project.id}
-                type="button"
-                className="projects__thumb"
-                data-active={index === activeIndex}
-                aria-label={'Jump to ' + project.shortTitle}
-                onClick={() => scrollToProject(index)}
-              >
-                <img src={project.coverImage} alt="" loading="lazy" />
-              </button>
-            ))}
-          </div>
+          {/* Desktop 50/50 Fullscreen Split */}
+          <div className="projects__split">
+            {/* Left 50%: Full-height Center-Aligned Editorial Copy */}
+            <div className="projects__left">
+              <div className="projects__detail-stack">
+                {FEATURED_PROJECTS.map((project, index) => (
+                  <article
+                    key={project.id}
+                    ref={el => { detailRefs.current[index] = el }}
+                    className="projects__detail-card"
+                    data-active={index === activeIndex}
+                    aria-hidden={index !== activeIndex}
+                  >
+                    <p className="projects__eyebrow">
+                      {project.categoryLabel} — {project.year}
+                    </p>
 
-          <div className="projects__center">
-            <div className="projects__frame">
-              <span className="projects__corner projects__corner--tl" aria-hidden="true" />
-              <span className="projects__corner projects__corner--tr" aria-hidden="true" />
-              <span className="projects__corner projects__corner--bl" aria-hidden="true" />
-              <span className="projects__corner projects__corner--br" aria-hidden="true" />
+                    <h3 className="projects__caption-title">{project.shortTitle}</h3>
 
-              {FEATURED_PROJECTS.map((project, index) => (
-                <div
-                  key={project.id}
-                  ref={el => { slideRefs.current[index] = el }}
-                  className="projects__slide"
-                >
-                  <ProjectStudioSlide project={project} />
-                </div>
-              ))}
+                    <p className="projects__summary">{project.subtitle}</p>
+
+                    <p className="projects__impact">{project.impactMetric}</p>
+
+                    <p className="projects__stack">{project.tech.slice(0, 5).join(' · ')}</p>
+
+                    <div className="projects__caption-actions">
+                      <Link to={`/projects/${project.slug}`} className="projects__action-btn">
+                        <span>View Case Study</span>
+                        <ArrowUpRight size={15} />
+                      </Link>
+                      <button
+                        type="button"
+                        className="projects__action-link"
+                        onClick={() => openDetails(project)}
+                      >
+                        Quick Summary
+                      </button>
+                      {project.links?.demo && (
+                        <a
+                          href={project.links.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="projects__action-link"
+                        >
+                          <span>Live Site</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
 
-            {activeProject && (
-              <div className="projects__caption">
-                <h3 className="projects__caption-title">{activeProject.shortTitle}</h3>
-                <p className="projects__caption-meta">
-                  {activeProject.categoryLabel} · {activeProject.year}
-                </p>
-                <div className="projects__caption-actions">
-                  <button
-                    type="button"
-                    className="projects__action-link"
-                    onClick={() => openDetails(activeProject)}
+            {/* Right 50%: Full-height Auto-playing Video / Media Stage */}
+            <div className="projects__right">
+              <div className="projects__media-stage">
+                {FEATURED_PROJECTS.map((project, index) => (
+                  <div
+                    key={project.id}
+                    ref={el => { mediaRefs.current[index] = el }}
+                    className="projects__media-card"
                   >
-                    Project details
-                  </button>
-                  {activeProject.links?.demo && (
-                    <a
-                      href={activeProject.links.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="projects__action-link"
-                    >
-                      <span>Live site</span>
-                      <ExternalLink size={14} />
-                    </a>
-                  )}
-                </div>
+                    <ProjectMediaSurface
+                      project={project}
+                      videoRef={el => { videoRefs.current[index] = el }}
+                    />
+                  </div>
+                ))}
               </div>
-            )}
+            </div>
           </div>
 
-          <div className="projects__rail projects__rail--right" aria-hidden="true">
+          {/* Mobile / Reduced-Motion Fallback Stack */}
+          <div className="projects__mobile-list">
             {FEATURED_PROJECTS.map((project, index) => (
-              <button
-                key={project.id}
-                type="button"
-                tabIndex={-1}
-                className="projects__thumb"
-                data-active={index === activeIndex}
-                onClick={() => scrollToProject(index)}
-              >
-                <img src={project.coverImage} alt="" loading="lazy" />
-              </button>
+              <article key={project.id} className="projects__mobile-item">
+                <div className="projects__mobile-media">
+                  <ProjectMediaSurface project={project} />
+                </div>
+                <div className="projects__mobile-copy">
+                  <p className="projects__eyebrow">
+                    {project.categoryLabel} — {project.year}
+                  </p>
+                  <h3 className="projects__caption-title">{project.shortTitle}</h3>
+                  <p className="projects__summary">{project.subtitle}</p>
+                  <p className="projects__impact">{project.impactMetric}</p>
+                  <div className="projects__caption-actions">
+                    <Link to={`/projects/${project.slug}`} className="projects__action-btn">
+                      <span>View Case Study</span>
+                      <ArrowUpRight size={15} />
+                    </Link>
+                    <button
+                      type="button"
+                      className="projects__action-link"
+                      onClick={() => openDetails(project)}
+                    >
+                      Quick Summary
+                    </button>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </div>

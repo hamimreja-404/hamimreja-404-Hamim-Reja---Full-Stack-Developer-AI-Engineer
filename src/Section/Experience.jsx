@@ -73,7 +73,7 @@ const EXPERIENCES = [
     tags: ['Railway Signalling', 'Telecommunication', 'Indian Railways', 'Systems Analysis', 'MSDAC'],
     points: [
       'Studied railway signalling systems at Sealdah Division, Indian Railways, covering signal types, aspects and how each operates in train movement.',
-      'Analysed relay-based interlocking and signalling mechanisms and how they work in practice, under the guidance of Signal & Telecommunication engineers.',
+      'Analyzed relay-based interlocking and signalling mechanisms in practice under the guidance of Signal & Telecommunication engineers.',
     ],
   },
 ]

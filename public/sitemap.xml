@@ -1,9 +1,120 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://hamimreja.in/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://hamimreja.in/HeroSection.webp</image:loc>
+      <image:title>Hamim Reja — Full-Stack Software Engineer in Kolkata</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://hamimreja.in/hamim-hero-cutout.png</image:loc>
+      <image:title>Hamim Reja Software Engineer Portrait</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/digital-nimantran</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://hamimreja.in/Projects/DigitalNimantran/1.webp</image:loc>
+      <image:title>Digital Nimantran Bengali Wedding SaaS by Hamim Reja</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/doctor-consultation-platform</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/attendsync</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/drishti-ai-glasses</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://hamimreja.in/Projects/Drishti/1.webp</image:loc>
+      <image:title>Drishti Edge AI Smart Glasses Prototype by Hamim Reja</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://hamimreja.in/Projects/Drishti/2.webp</image:loc>
+      <image:title>Drishti Edge AI Inference Workflow</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/prantik-educare</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/sabar-institute</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/ls-foundation</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/ngo-mart</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/projects/billion-projects</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/blog</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/blog/scaling-digital-nimantran-to-4000-users-zero-ads</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/blog/drishti-offline-edge-ai-smart-glasses-48ms-latency</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/blog/building-webrtc-doctor-consultation-platform</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hamimreja.in/blog/technical-seo-core-web-vitals-software-engineer-portfolio</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

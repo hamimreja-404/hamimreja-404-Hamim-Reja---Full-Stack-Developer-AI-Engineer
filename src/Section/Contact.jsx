@@ -12,11 +12,11 @@ export default function Contact() {
       <meta itemProp="availableLanguage" content="English, Hindi, Bengali" />
 
       <div className="contact-section__intro">
-        <p className="contact-section__label">Contact us</p>
+        <p className="contact-section__label">Get in touch</p>
         <h2 id="contact-heading" className="contact-section__headline">
-          <span>Open to freelance projects</span>
-          <span>and creative collaborations.</span>
-          <span>Just say &lsquo;Hello, I need you for...&rsquo;</span>
+          <span>Hiring a Full-Stack Engineer</span>
+          <span>or building a product from zero?</span>
+          <span>Let&rsquo;s talk.</span>
         </h2>
       </div>
 

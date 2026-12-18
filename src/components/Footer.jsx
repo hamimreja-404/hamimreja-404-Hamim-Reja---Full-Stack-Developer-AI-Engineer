@@ -1,36 +1,44 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { websiteConfig } from '@/data/ConfigData';
+import { createASCIIShift } from '@/lib/asciiShift';
+import AsciiPortrait from './AsciiPortrait';
 import './Footer.css';
-
-const indiaTime = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-});
 
 const { name, email, socials } = websiteConfig.profile;
 const [firstName, ...remainingNames] = name.split(' ');
 
-function FooterClock() {
-  const [time, setTime] = useState(() => indiaTime.format(new Date()));
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setTime(indiaTime.format(new Date())), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return <time dateTime={time}>IST - {time}</time>;
-}
+const SOCIAL_LINKS = [
+  { label: 'LinkedIn', href: socials.linkedin },
+  { label: 'GitHub', href: socials.github },
+  { label: 'Instagram', href: socials.instagram },
+];
 
 export default function Footer() {
   const footerRef = useRef(null);
   const stageRef = useRef(null);
   const detailsRef = useRef(null);
+  const socialsRef = useRef(null);
   const waveRef = useRef(null);
+  const copyTimeoutRef = useRef(null);
+  const [copied, setCopied] = useState(false);
   const fillClipId = useId();
 
+  // Attach ASCII glitch ripple animation to social links (LinkedIn, GitHub, Instagram).
+  useEffect(() => {
+    const nav = socialsRef.current;
+    if (!nav) return;
+
+    const links = Array.from(nav.querySelectorAll('a'));
+    const instances = links
+      .filter((link) => link.textContent.trim().length > 0)
+      .map((link) => createASCIIShift(link, { dur: 550, spread: 0.35 }));
+
+    return () => {
+      instances.forEach((instance) => instance.destroy());
+    };
+  }, []);
+
+  // Pins the stage and drives the wave fill on the wordmark.
   useEffect(() => {
     const footer = footerRef.current;
     const stage = stageRef.current;
@@ -45,7 +53,6 @@ export default function Footer() {
       frame = null;
       const scrolledPastOutline = pinTop - footer.getBoundingClientRect().top - outlineDistance;
       const progress = Math.min(1, Math.max(0, scrolledPastOutline / revealDistance));
-      // Move the crest past both edges so the outline and solid fill are clean.
       wave.setAttribute('transform', `translate(${-0.36 * progress} ${1.08 - 1.16 * progress})`);
     };
 
@@ -62,7 +69,6 @@ export default function Footer() {
       outlineDistance = Math.min(96, viewportHeight * 0.12);
       revealDistance = Math.max(1, viewportHeight * 0.9);
       footer.style.setProperty('--footer-pin-top', `${pinTop}px`);
-      // Keep the last fraction of scroll available for the fill on all pixel densities.
       footer.style.setProperty('--footer-scroll-distance', `${outlineDistance + revealDistance + 1}px`);
       scheduleFill();
     };
@@ -78,15 +84,35 @@ export default function Footer() {
       window.removeEventListener('scroll', scheduleFill);
       window.removeEventListener('resize', updateLayout);
       if (frame !== null) window.cancelAnimationFrame(frame);
+      if (copyTimeoutRef.current) window.clearTimeout(copyTimeoutRef.current);
     };
   }, []);
 
-  const wordmark = <>{firstName} <em>{remainingNames.join(' ')}</em></>;
-
-  const scrollToTop = () => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+  const handleCopyEmail = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const input = document.createElement('input');
+        input.value = email;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopied(true);
+      if (copyTimeoutRef.current) window.clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
   };
+
+  const wordmark = (
+    <>
+      {firstName} <em>{remainingNames.join(' ')}</em>
+    </>
+  );
 
   return (
     <footer ref={footerRef} className="portfolio-footer">
@@ -101,6 +127,7 @@ export default function Footer() {
           </clipPath>
         </defs>
       </svg>
+
       <div ref={stageRef} className="portfolio-footer__stage">
         <div className="portfolio-footer__grid">
           <p className="portfolio-footer__name">
@@ -116,17 +143,37 @@ export default function Footer() {
         </div>
 
         <div ref={detailsRef} className="portfolio-footer__details">
-          <p className="portfolio-footer__copyright">© {new Date().getFullYear()} All rights reserved.</p>
+          <div className="portfolio-footer__main">
+            <nav ref={socialsRef} className="portfolio-footer__socials" aria-label="Social profiles">
+              {SOCIAL_LINKS.map(({ label, href }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  {label}
+                </a>
+              ))}
+            </nav>
 
-          <nav className="portfolio-footer__links" aria-label="Footer contact links">
-            <a href={`mailto:${email}`}>Email</a>
-            <a href={socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={socials.instagram} target="_blank" rel="noreferrer">Instagram</a>
-          </nav>
+            <div className="portfolio-footer__email">
+              <a href={`mailto:${email}`}>{email}</a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className={copied ? 'is-copied' : undefined}
+                aria-label={copied ? 'Email copied' : 'Copy email address'}
+              >
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+              <span className="portfolio-footer__sr" role="status" aria-live="polite">
+                {copied ? 'Email copied to clipboard' : ''}
+              </span>
+            </div>
+          </div>
 
-          <div className="portfolio-footer__links">
-            <button type="button" onClick={scrollToTop}>To top</button>
-            <FooterClock />
+          <div className="portfolio-footer__portrait">
+            <AsciiPortrait />
+          </div>
+
+          <div className="portfolio-footer__bar">
+            <p>Made with Love by {name}</p>
           </div>
         </div>
       </div>
