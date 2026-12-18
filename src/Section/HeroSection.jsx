@@ -51,6 +51,8 @@ export default function HeroSection({ isIntroActive = false }) {
       itemType="https://schema.org/Person"
     >
       <h1 id="hero-heading" className="portfolio-hero__name" itemProp="name">HAMIM REJA</h1>
+      <meta itemProp="addressLocality" content="Kolkata" />
+      <meta itemProp="addressCountry" content="India" />
       <div className="portfolio-hero__artwork">
         <div className="portfolio-hero__backdrop-motion" aria-hidden="true">
           <div className="portfolio-hero__backdrop" />
@@ -59,7 +61,7 @@ export default function HeroSection({ isIntroActive = false }) {
           <img
             className="portfolio-hero__portrait"
             src={HERO_PORTRAIT_URL}
-            alt=""
+            alt="Hamim Reja — Full-Stack Software Engineer in Kolkata"
             fetchPriority="high"
             itemProp="image"
           />

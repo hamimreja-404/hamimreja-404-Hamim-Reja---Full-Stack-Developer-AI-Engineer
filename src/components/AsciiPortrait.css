@@ -1,0 +1,60 @@
+.ascii-portrait {
+  position: relative;
+  width: 100%;
+  /* A fixed height gives the fitting code a box to fit into */
+  height: clamp(240px, 36vh, 360px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.ascii-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    90px circle at var(--ascii-mx, 50%) var(--ascii-my, 50%),
+    color-mix(in srgb, var(--footer-ink, #0b0b0b) 7%, transparent),
+    transparent 75%
+  );
+  transition: opacity 240ms ease;
+}
+
+.ascii-portrait.is-hovered::after {
+  opacity: 1;
+}
+
+.ascii-portrait__pre {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  /* A sturdy monospace keeps tiny letters legible. Avoid thin weights. */
+  font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 600;
+  line-height: 1; /* keep in sync with LINE_HEIGHT in the component */
+  letter-spacing: 0;
+  white-space: pre;
+  color: var(--footer-ink, #0b0b0b);
+
+  /* Stop ligatures (->, ==, www) from merging characters together */
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-portrait {
+    cursor: default;
+  }
+
+  .ascii-portrait::after {
+    display: none;
+  }
+}

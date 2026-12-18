@@ -8,8 +8,8 @@ import './OpeningScene.css'
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 const ABOUT_COPY = [
-  "I'm Hamim Reja, a software engineer based in Kolkata. I build web applications, resilient backends, and real-time systems.",
-  'My work also spans edge AI and embedded systems. I enjoy taking products from a first prototype through launch and into production.',
+  "I'm Hamim Reja, a Full-Stack Software Engineer in Kolkata building scalable web platforms, real-time WebRTC backends, and Edge AI systems.",
+  'From zero-to-one startup products to production apps serving thousands of users, I take software from first prototype to reliable production.',
 ]
 
 export default function OpeningScene({ isIntroActive }) {
@@ -121,7 +121,7 @@ export default function OpeningScene({ isIntroActive }) {
             <span className="portfolio-about__identity-slot" />
           </div>
           <div className="portfolio-about__copy">
-            <h2 id="about-heading" className="portfolio-about__heading">About Me</h2>
+            <h2 id="about-heading" className="portfolio-about__heading">About Hamim</h2>
             <div className="portfolio-about__description">
               {ABOUT_COPY.map(paragraph => (
                 <p key={paragraph}>

@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,15 +9,14 @@ import {
   Cpu,
   Download,
   ExternalLink,
-  Eye,
   Github,
-  ImagePlus,
-  Layers,
   Maximize2,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
+import SEO from '@/components/SEO';
+import SubpageNav from '@/components/SubpageNav';
+import Footer from '@/components/Footer';
 import { getProjectBySlug, PROJECTS_DATA } from '@/data/projectsData';
 
 const LightboxModal = ({ project, initialSlideIdx, onClose }) => {
@@ -72,7 +70,7 @@ const LightboxModal = ({ project, initialSlideIdx, onClose }) => {
           {currentSlide?.type === 'image' ? (
             <img
               src={currentSlide.src}
-              alt={currentSlide.caption || project.title}
+              alt={`${project.shortTitle} — ${currentSlide.caption || project.title} by Hamim Reja`}
               className="max-h-[65vh] w-auto max-w-full rounded-xl object-contain shadow-lg"
             />
           ) : (
@@ -142,7 +140,6 @@ const LightboxModal = ({ project, initialSlideIdx, onClose }) => {
 
 export default function ProjectCaseStudy() {
   const { project_name } = useParams();
-  const navigate = useNavigate();
 
   const project = getProjectBySlug(project_name);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -154,22 +151,50 @@ export default function ProjectCaseStudy() {
     setActiveSlideIdx(0);
   }, [project_name]);
 
+  const jsonLd = useMemo(() => {
+    if (!project) return null;
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.title,
+      description: project.subtitle,
+      url: `https://hamimreja.in/projects/${project.slug}`,
+      image: project.coverImage?.startsWith('http')
+        ? project.coverImage
+        : `https://hamimreja.in${project.coverImage}`,
+      keywords: project.tech?.join(', '),
+      author: {
+        '@type': 'Person',
+        '@id': 'https://hamimreja.in/#person',
+        name: 'Hamim Reja',
+      },
+    };
+  }, [project]);
+
   if (!project) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
-        <span className="font-mono text-xs uppercase tracking-wider text-slate-400">404 // Case Study</span>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-          Project Not Found
-        </h2>
-        <p className="mt-3 max-w-md text-sm text-slate-600 dark:text-slate-400">
-          The requested case study &ldquo;{project_name}&rdquo; could not be found or has been moved.
-        </p>
-        <Link
-          to="/#projects"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-cyan-700 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
-        >
-          <ArrowLeft className="size-4" /> Back to All Projects
-        </Link>
+      <div className="min-h-screen bg-[#f4f4f4] text-[#121212]">
+        <SEO title="Project Not Found" noindex url={`/projects/${project_name || ''}`} />
+        <SubpageNav />
+        <div className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#595959]">404 // Case Study</span>
+          <h1
+            className="mt-2 text-4xl font-black uppercase tracking-tight sm:text-5xl"
+            style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+          >
+            Project Not Found
+          </h1>
+          <p className="mt-3 max-w-md text-sm text-[#595959]">
+            The requested case study &ldquo;{project_name}&rdquo; could not be found or has been moved.
+          </p>
+          <Link
+            to="/projects"
+            className="mt-6 inline-flex items-center gap-2 border border-[#191919] bg-[#191919] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#f4f4f4] transition-colors hover:bg-transparent hover:text-[#191919]"
+          >
+            <ArrowLeft className="size-4" /> Back to All Projects
+          </Link>
+        </div>
+        <Footer />
       </div>
     );
   }
@@ -183,41 +208,44 @@ export default function ProjectCaseStudy() {
   const currentSlide = slides[activeSlideIdx] || slides[0];
 
   return (
-    <div className="relative min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {/* Subtle architectural ambient background glow */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 12% 10%, rgba(6,182,212,0.12), transparent 40%), radial-gradient(circle at 88% 30%, rgba(99,102,241,0.1), transparent 45%)',
-        }}
+    <div
+      className="relative min-h-screen text-[#121212]"
+      style={{
+        backgroundColor: '#f4f4f4',
+        backgroundImage:
+          'linear-gradient(to right, transparent calc(100% - 1px), #e5e5e5 0), linear-gradient(to bottom, transparent calc(100% - 1px), #e5e5e5 0)',
+        backgroundSize: '12.5% 100%, 100% 180px',
+      }}
+    >
+      <SEO
+        title={`${project.shortTitle} — Case Study`}
+        description={project.subtitle}
+        url={`/projects/${project.slug}`}
+        image={project.coverImage}
+        type="article"
+        jsonLd={jsonLd}
       />
 
-      {/* Top Floating / Sticky Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <SubpageNav />
+
+      {/* Case Study Action Subbar */}
+      <div className="border-b border-[#dcdcdc] bg-white/80 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
-            to="/#projects"
-            className="group inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:border-cyan-300 hover:text-cyan-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-cyan-700 dark:hover:text-cyan-300"
+            to="/projects"
+            className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#595959] transition-colors hover:text-[#121212]"
           >
             <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
             <span>Back to Projects</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <span
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${project.badgeClass}`}
-            >
-              <span className={`size-1.5 rounded-full ${project.dotClass}`} />
-              {project.categoryLabel}
-            </span>
-
+          <div className="flex items-center gap-2.5">
             {project.links?.demo && (
               <a
                 href={project.links.demo}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-cyan-700 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+                className="inline-flex items-center gap-1.5 border border-[#191919] bg-[#191919] px-3.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#f4f4f4] transition-colors hover:bg-transparent hover:text-[#191919]"
               >
                 <span>Live Demo</span>
                 <ExternalLink className="size-3" />
@@ -229,7 +257,7 @@ export default function ProjectCaseStudy() {
                 href={project.links.code}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex items-center gap-1.5 border border-[#191919] bg-white px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#191919] transition-colors hover:bg-[#191919] hover:text-[#f4f4f4]"
               >
                 <Github className="size-3.5" />
                 <span className="hidden sm:inline">Source</span>
@@ -237,57 +265,57 @@ export default function ProjectCaseStudy() {
             )}
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Case Study Content Container */}
       <main className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 space-y-12">
         {/* ==================== 01: HERO & METRICS HEADER ==================== */}
         <section className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${project.badgeClass}`}
-            >
-              <span className={`size-1.5 rounded-full ${project.dotClass}`} />
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-wider">
+            <span className="border border-[#191919] bg-[#191919] px-3 py-1 font-semibold text-[#f4f4f4]">
               {project.categoryLabel}
             </span>
 
-            <span className="rounded-full border border-slate-200/90 bg-white px-3 py-1 font-mono text-xs font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+            <span className="border border-[#d4d4d4] bg-white px-3 py-1 text-[#595959]">
               {project.year}
             </span>
 
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 border border-[#d4d4d4] bg-white px-3 py-1 font-semibold text-[#121212]">
               <Sparkles className="size-3" />
               {project.impactMetric}
             </span>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h1
+            className="text-4xl font-black uppercase tracking-tight leading-[0.88] text-[#121212] sm:text-6xl lg:text-7xl"
+            style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+          >
             {project.title}
           </h1>
 
-          <p className="max-w-3xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          <p className="max-w-3xl text-base leading-relaxed text-[#404040] sm:text-lg">
             {project.subtitle}
           </p>
 
           {/* Quick Metrics & Highlights Strip */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 border-y border-slate-200/90 dark:border-slate-800 py-5">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 border-y border-[#d4d4d4] py-5">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">Timeline</p>
-              <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">{project.year}</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#595959]">Timeline</p>
+              <p className="mt-1 text-sm sm:text-base font-bold text-[#121212]">{project.year}</p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">Category</p>
-              <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">{project.categoryLabel}</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#595959]">Category</p>
+              <p className="mt-1 text-sm sm:text-base font-bold text-[#121212]">{project.categoryLabel}</p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">Primary Impact</p>
-              <p className="mt-1 text-sm sm:text-base font-bold text-cyan-600 dark:text-cyan-400 truncate">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#595959]">Primary Impact</p>
+              <p className="mt-1 text-sm sm:text-base font-bold text-[#121212] truncate">
                 {project.impactMetric.split('·')[0] || project.impactMetric}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">Stack Count</p>
-              <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#595959]">Stack Count</p>
+              <p className="mt-1 text-sm sm:text-base font-bold text-[#121212]">
                 {project.tech.length} Core Technologies
               </p>
             </div>
@@ -297,37 +325,42 @@ export default function ProjectCaseStudy() {
         {/* ==================== 02: VISUAL STAGE & GALLERY ==================== */}
         {slides.length > 0 && (
           <section className="space-y-4">
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-slate-900 shadow-xl dark:border-slate-800">
+            <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#191919] bg-[#191919]">
               {currentSlide?.type === 'image' ? (
                 <img
                   src={currentSlide.src}
-                  alt={currentSlide.caption || project.title}
+                  alt={`${project.shortTitle} — ${currentSlide.caption || project.title} by Hamim Reja`}
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-6 sm:p-10 text-white">
+                <div className="flex h-full w-full flex-col justify-between bg-[#191919] p-6 sm:p-10 text-[#f4f4f4]">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-xs text-cyan-300">
+                    <span className="inline-flex items-center gap-1.5 border border-[#444] bg-[#222] px-3 py-1 font-mono text-xs text-[#f4f4f4]">
                       <Cpu className="size-3.5" /> Architecture Deep-Dive
                     </span>
-                    <h3 className="mt-3 text-2xl font-bold sm:text-3xl">{currentSlide.title}</h3>
-                    <p className="mt-1 text-sm text-slate-300">{currentSlide.caption}</p>
+                    <h2
+                      className="mt-3 text-3xl font-black uppercase tracking-tight sm:text-4xl"
+                      style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+                    >
+                      {currentSlide.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-[#b8b8b8]">{currentSlide.caption}</p>
                   </div>
 
                   <div className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {currentSlide.flow?.map((step, idx) => (
-                      <div key={idx} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                        <span className="font-mono text-xs font-bold text-cyan-400">0{idx + 1}</span>
-                        <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-100">{step}</p>
+                      <div key={idx} className="border border-[#333] bg-[#121212] p-4">
+                        <span className="font-mono text-xs font-bold text-[#9a9a9a]">0{idx + 1}</span>
+                        <p className="mt-1 text-xs sm:text-sm font-semibold text-[#f4f4f4]">{step}</p>
                       </div>
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+                  <div className="grid grid-cols-3 gap-3 border-t border-[#333] pt-4">
                     {currentSlide.metrics?.map((m) => (
                       <div key={m.label}>
-                        <p className="font-mono text-[10px] uppercase text-slate-400">{m.label}</p>
-                        <p className="text-sm sm:text-base font-bold text-white">{m.value}</p>
+                        <p className="font-mono text-[10px] uppercase text-[#9a9a9a]">{m.label}</p>
+                        <p className="text-sm sm:text-base font-bold text-[#f4f4f4]">{m.value}</p>
                       </div>
                     ))}
                   </div>
@@ -339,9 +372,9 @@ export default function ProjectCaseStudy() {
                 type="button"
                 onClick={() => setLightboxOpen(true)}
                 title="View Fullscreen"
-                className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full bg-slate-950/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-transform hover:scale-105"
+                className="absolute top-4 right-4 flex items-center gap-1.5 border border-[#444] bg-[#191919]/85 px-3 py-1.5 font-mono text-xs uppercase text-[#f4f4f4] backdrop-blur-md transition-colors hover:bg-[#f4f4f4] hover:text-[#191919]"
               >
-                <Maximize2 className="size-3.5 text-cyan-400" />
+                <Maximize2 className="size-3.5" />
                 <span className="hidden sm:inline">Fullscreen</span>
               </button>
 
@@ -350,15 +383,17 @@ export default function ProjectCaseStudy() {
                 <>
                   <button
                     type="button"
+                    aria-label="Previous slide"
                     onClick={() => setActiveSlideIdx((prev) => (prev - 1 + slides.length) % slides.length)}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md backdrop-blur-md transition-transform hover:scale-105"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center border border-[#191919] bg-white/90 text-[#121212] backdrop-blur-md transition-transform hover:scale-105"
                   >
                     <ChevronLeft className="size-5" />
                   </button>
                   <button
                     type="button"
+                    aria-label="Next slide"
                     onClick={() => setActiveSlideIdx((prev) => (prev + 1) % slides.length)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md backdrop-blur-md transition-transform hover:scale-105"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center border border-[#191919] bg-white/90 text-[#121212] backdrop-blur-md transition-transform hover:scale-105"
                   >
                     <ChevronRight className="size-5" />
                   </button>
@@ -369,7 +404,7 @@ export default function ProjectCaseStudy() {
             {/* Thumbnail Selector Strip */}
             {slides.length > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{currentSlide?.caption}</p>
+                <p className="text-xs font-medium text-[#595959]">{currentSlide?.caption}</p>
 
                 <div className="flex items-center gap-2">
                   {slides.map((slide, idx) => (
@@ -377,16 +412,20 @@ export default function ProjectCaseStudy() {
                       key={idx}
                       type="button"
                       onClick={() => setActiveSlideIdx(idx)}
-                      className={`h-12 w-16 overflow-hidden rounded-xl border-2 transition-all ${
+                      className={`h-12 w-16 overflow-hidden border-2 transition-all ${
                         idx === activeSlideIdx
-                          ? 'border-cyan-500 scale-105 shadow-xs'
-                          : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
+                          ? 'border-[#191919] scale-105'
+                          : 'border-[#d4d4d4] opacity-70 hover:opacity-100'
                       }`}
                     >
                       {slide.type === 'image' ? (
-                        <img src={slide.src} alt="" className="h-full w-full object-cover" />
+                        <img
+                          src={slide.src}
+                          alt={`${project.shortTitle} thumbnail ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-slate-900 font-mono text-[10px] font-bold text-cyan-300">
+                        <div className="flex h-full w-full items-center justify-center bg-[#191919] font-mono text-[10px] font-bold text-[#f4f4f4]">
                           FLOW
                         </div>
                       )}
@@ -402,48 +441,54 @@ export default function ProjectCaseStudy() {
         <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
           {/* Left Column: Problem & Engineering Solution (7 cols) */}
           <div className="space-y-8 lg:col-span-7">
-            {/* The Challenge */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+            <div className="border border-[#d4d4d4] bg-white p-6 sm:p-8">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#595959]">
                 01 // The Problem &amp; Challenge
               </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h2
+                className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#121212]"
+                style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+              >
                 What gap was this built to solve?
               </h2>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#404040]">
                 {project.challenge}
               </p>
             </div>
 
-            {/* The Architectural Solution */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+            <div className="border border-[#d4d4d4] bg-white p-6 sm:p-8">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#595959]">
                 02 // The Engineering Solution
               </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h2
+                className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#121212]"
+                style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+              >
                 How it was architected and delivered
               </h2>
-              <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#404040]">
                 {project.solution}
               </p>
             </div>
 
-            {/* Complete Highlights List */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <div className="border border-[#d4d4d4] bg-white p-6 sm:p-8">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#595959]">
                 03 // Technical Highlights &amp; Outcomes
               </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h2
+                className="mt-2 text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#121212]"
+                style={{ fontFamily: "'Barlow Condensed', Impact, sans-serif" }}
+              >
                 Key accomplishments &amp; design decisions
               </h2>
 
-              <ul className="mt-5 space-y-3.5">
+              <ul className="mt-5 space-y-3">
                 {project.highlights.map((item, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
+                    className="flex items-start gap-3 border border-[#e5e5e5] bg-[#f8f8f8] p-3.5 text-sm text-[#191919]"
                   >
-                    <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#191919]" />
                     <span className="leading-relaxed">{item}</span>
                   </li>
                 ))}
@@ -452,19 +497,18 @@ export default function ProjectCaseStudy() {
           </div>
 
           {/* Right Column: Tech Stack & Action Sidebar (5 cols) */}
-          <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-24">
-            {/* Tech Stack Card */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="space-y-6 lg:col-span-5 lg:sticky lg:top-20">
+            <div className="border border-[#d4d4d4] bg-white p-6">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#595959]">
                 04 // Technologies &amp; Tools
               </span>
-              <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white">System Stack</h3>
+              <h3 className="mt-1 text-lg font-bold text-[#121212]">System Stack</h3>
 
               <div className="mt-4 flex flex-wrap gap-2">
                 {project.tech.map((t) => (
                   <span
                     key={t}
-                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="border border-[#d4d4d4] bg-[#f4f4f4] px-3 py-1.5 font-mono text-xs font-semibold text-[#191919]"
                   >
                     {t}
                   </span>
@@ -472,9 +516,8 @@ export default function ProjectCaseStudy() {
               </div>
             </div>
 
-            {/* Launch & Source Actions Card */}
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 space-y-3">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-400">
+            <div className="border border-[#d4d4d4] bg-white p-6 space-y-3">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#595959]">
                 05 // Project Links &amp; Deliverables
               </span>
 
@@ -483,7 +526,7 @@ export default function ProjectCaseStudy() {
                   href={project.links.demo}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex w-full items-center justify-between rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-all hover:bg-cyan-700 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400"
+                  className="group flex w-full items-center justify-between border border-[#191919] bg-[#191919] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#f4f4f4] transition-colors hover:bg-transparent hover:text-[#191919]"
                 >
                   <span className="flex items-center gap-2">
                     <ExternalLink className="size-4" />
@@ -498,7 +541,7 @@ export default function ProjectCaseStudy() {
                   href={project.links.code}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-800 transition-all hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="group flex w-full items-center justify-between border border-[#191919] bg-[#f4f4f4] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#191919] transition-colors hover:bg-[#191919] hover:text-[#f4f4f4]"
                 >
                   <span className="flex items-center gap-2">
                     <Github className="size-4" />
@@ -513,7 +556,7 @@ export default function ProjectCaseStudy() {
                   href={project.links.download}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex w-full items-center justify-between rounded-2xl border border-cyan-200 bg-cyan-50 px-5 py-3 text-sm font-semibold text-cyan-800 transition-all hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/70 dark:text-cyan-300"
+                  className="group flex w-full items-center justify-between border border-[#d4d4d4] bg-white px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#191919] transition-colors hover:border-[#191919]"
                 >
                   <span className="flex items-center gap-2">
                     <Download className="size-4" />
@@ -524,24 +567,23 @@ export default function ProjectCaseStudy() {
               )}
 
               {project.links?.note && (
-                <p className="pt-2 text-xs italic leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="pt-2 text-xs italic leading-relaxed text-[#595959]">
                   {project.links.note}
                 </p>
               )}
             </div>
 
-            {/* Quick Contact Box */}
-            <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-900 to-slate-950 p-6 text-white shadow-md">
-              <span className="font-mono text-xs uppercase tracking-wider text-cyan-400">
+            <div className="border border-[#191919] bg-[#191919] p-6 text-[#f4f4f4]">
+              <span className="font-mono text-xs uppercase tracking-wider text-[#9a9a9a]">
                 Questions on this architecture?
               </span>
               <h4 className="mt-1 text-lg font-bold">Discuss this system with Hamim</h4>
-              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              <p className="mt-2 text-xs leading-relaxed text-[#b8b8b8]">
                 Available to walk through the system design, code patterns, and production trade-offs in an interview.
               </p>
               <Link
                 to="/#contact"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition-colors hover:bg-cyan-400"
+                className="mt-4 inline-flex items-center gap-2 border border-[#f4f4f4] bg-[#f4f4f4] px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#191919] transition-colors hover:bg-transparent hover:text-[#f4f4f4]"
               >
                 <span>Initiate Contact</span>
                 <ArrowRight className="size-3.5" />
@@ -551,54 +593,56 @@ export default function ProjectCaseStudy() {
         </section>
 
         {/* ==================== 04: PREV / NEXT CASE STUDY PAGINATION ==================== */}
-        <section className="border-t border-slate-200/90 pt-8 dark:border-slate-800">
+        <section className="border-t border-[#d4d4d4] pt-8">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {prevProject ? (
               <Link
-                to={`/${prevProject.slug || prevProject.id}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 transition-all duration-200 hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700 dark:border-slate-800 dark:bg-slate-900"
+                to={`/projects/${prevProject.slug || prevProject.id}`}
+                className="group flex flex-col justify-between border border-[#d4d4d4] bg-white p-5 transition-colors hover:border-[#191919]"
               >
                 <div>
-                  <span className="flex items-center gap-1.5 font-mono text-xs text-slate-400">
+                  <span className="flex items-center gap-1.5 font-mono text-xs uppercase text-[#595959]">
                     <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
                     Previous Case Study
                   </span>
-                  <h4 className="mt-2 text-base font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400">
+                  <h4 className="mt-2 text-base font-bold text-[#121212]">
                     {prevProject.title}
                   </h4>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{prevProject.subtitle}</p>
+                  <p className="mt-1 text-xs text-[#595959] line-clamp-1">{prevProject.subtitle}</p>
                 </div>
               </Link>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-slate-400 dark:border-slate-800 text-xs font-mono">
+              <div className="border border-dashed border-[#d4d4d4] p-5 text-[#737373] text-xs font-mono">
                 First Project in Portfolio
               </div>
             )}
 
             {nextProject ? (
               <Link
-                to={`/${nextProject.slug || nextProject.id}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 text-right transition-all duration-200 hover:border-slate-400 dark:hover:border-slate-600 hover:ring-1 hover:ring-slate-300 dark:hover:ring-slate-700 dark:border-slate-800 dark:bg-slate-900"
+                to={`/projects/${nextProject.slug || nextProject.id}`}
+                className="group flex flex-col justify-between border border-[#d4d4d4] bg-white p-5 text-right transition-colors hover:border-[#191919]"
               >
                 <div>
-                  <span className="flex items-center justify-end gap-1.5 font-mono text-xs text-slate-400">
+                  <span className="flex items-center justify-end gap-1.5 font-mono text-xs uppercase text-[#595959]">
                     Next Case Study
                     <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
-                  <h4 className="mt-2 text-base font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400">
+                  <h4 className="mt-2 text-base font-bold text-[#121212]">
                     {nextProject.title}
                   </h4>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">{nextProject.subtitle}</p>
+                  <p className="mt-1 text-xs text-[#595959] line-clamp-1">{nextProject.subtitle}</p>
                 </div>
               </Link>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-right text-slate-400 dark:border-slate-800 text-xs font-mono">
+              <div className="border border-dashed border-[#d4d4d4] p-5 text-right text-[#737373] text-xs font-mono">
                 Latest Project in Portfolio
               </div>
             )}
           </div>
         </section>
       </main>
+
+      <Footer />
 
       {/* Lightbox Modal */}
       {lightboxOpen && (
