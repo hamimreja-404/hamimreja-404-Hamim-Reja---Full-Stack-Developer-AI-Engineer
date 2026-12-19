@@ -10,7 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 import SEO from '@/components/SEO';
 import HelloIntro from '@/Section/HelloIntro';
 import OpeningScene from '@/Section/OpeningScene';
-import Footer from '@/components/Footer';
+// import Footer from '@/components/Footer';
+import Footer_2 from '@/components/Footer_2';
 // import ScrollToTopButton from '@/components/ScrollToTopButton';
 
 // Lazy-load below-the-fold sections and subpages for maximum initial page load speed
@@ -114,7 +115,8 @@ function HomePage() {
           <Contact />
         </Suspense>
       </main>
-      <Footer />
+      {/* <Footer /> */}
+      <Footer_2 />
       {/* <div data-home-utilities hidden={!pastOpening}>
         <ScrollToTopButton />
         <Suspense fallback={null}>

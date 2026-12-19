@@ -30,7 +30,7 @@ export const PROJECTS_DATA = [
     impactMetric: '4,000+ Users · 15+ Clients · ₹0 Ads · 500% ROI',
     year: '2026 — Present',
     coverImage: '/Projects/DigitalNimantran/1.webp',
-    video: '',
+    video: '/Projects/DigitalNimantran/showcase-1x1.mp4',
     tech: ['Next.js', 'MongoDB', 'Tailwind CSS', 'Framer Motion', 'Technical SEO', 'Vercel'],
     features: [
       'Animated envelope-opening video that reveals the invitation, turning a simple WhatsApp share into a memorable first impression',
@@ -53,6 +53,12 @@ export const PROJECTS_DATA = [
       'Result: Scaled organically to 4,000+ unique visitors and 15+ paying clients within 3 months with ₹0 marketing spend, yielding 500% ROI.',
     ],
     gallery: [
+      {
+        type: 'video',
+        src: '/Projects/DigitalNimantran/launch-16x9.mp4',
+        poster: '/Projects/DigitalNimantran/1.webp',
+        caption: '18s product launch film — envelope reveal, live platform & real client weddings',
+      },
       {
         type: 'image',
         src: '/Projects/DigitalNimantran/1.webp',
@@ -109,8 +115,8 @@ export const PROJECTS_DATA = [
     subtitle: 'Full-Stack SDE Intern: Architected an end-to-end medical portal featuring real-time WebSockets, WebRTC video consultations, and automated Razorpay invoicing.',
     impactMetric: 'Video / Audio Consultations · Real time Chat · 3-Step Booking · Manage Medical History ',
     year: '2026',
-    coverImage: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80',
-    video: '',
+    coverImage: '/Projects/DoctorPlatform/cover.webp',
+    video: '/Projects/DoctorPlatform/showcase-1x1.mp4',
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'WebSockets', 'WebRTC', 'Co-turn', 'Razorpay'],
     features: [
       'Mobile-first 3-step appointment booking with doctor-configurable slot durations (15/20/30 min) and a race-condition-safe schema that prevents double-booking',
@@ -133,9 +139,30 @@ export const PROJECTS_DATA = [
     ],
     gallery: [
       {
+        type: 'video',
+        src: '/Projects/DoctorPlatform/launch-16x9.mp4',
+        poster: '/Projects/DoctorPlatform/cover.webp',
+        caption: '24s walkthrough — 3-step OTP booking, Doctor Dashboard, WebRTC call + live Rx pad, WebSocket chat & Patient Portal',
+      },
+      {
         type: 'image',
-        src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&auto=format&fit=crop&q=80',
-        caption: 'Mobile booking flow and doctor management dashboard',
+        src: '/Projects/DoctorPlatform/cover.webp',
+        caption: 'Public clinic landing page for Dr. Aarav Sen (MedicarePro demo)',
+      },
+      {
+        type: 'image',
+        src: '/Projects/DoctorPlatform/booking-flow.webp',
+        caption: '3-step appointment booking flow — In-Clinic & Online HD Video modes',
+      },
+      {
+        type: 'image',
+        src: '/Projects/DoctorPlatform/patient-dashboard.webp',
+        caption: 'Patient Portal dashboard with appointment tracking & profile completion',
+      },
+      {
+        type: 'image',
+        src: '/Projects/DoctorPlatform/medical-records.webp',
+        caption: 'Centralized medical history, ongoing medicines & report uploads',
       },
       {
         type: 'architecture',
@@ -171,8 +198,8 @@ export const PROJECTS_DATA = [
     subtitle: 'Full-Stack SDE Intern: Engineered a multi-tenant workforce management platform with live geolocation-verified punch-in and automated payroll Excel generation.',
     impactMetric: 'Geofence Verified · Instant Reports · Dynamic Shifts · Live Update',
     year: '2026',
-    coverImage: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop&q=80',
-    video: '',
+    coverImage: '/Projects/AttendSync/cover.webp',
+    video: '/Projects/AttendSync/showcase-1x1.mp4',
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Geolocation API', 'RBAC', 'Brevo', 'Excel Export'],
     features: [
       'Multi-tenant Role-Based Access Control (RBAC) with separate Admin and Employee permissions, so each organization manages its own staff, locations and policies',
@@ -196,9 +223,30 @@ export const PROJECTS_DATA = [
     ],
     gallery: [
       {
+        type: 'video',
+        src: '/Projects/AttendSync/launch-16x9.mp4',
+        poster: '/Projects/AttendSync/cover.webp',
+        caption: '24s walkthrough — employee swipe punch-in, Admin dashboard, Employee Details, geofence radar & Excel export',
+      },
+      {
         type: 'image',
-        src: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop&q=80',
-        caption: 'AttendSync admin dashboard and employee punch screen',
+        src: '/Projects/AttendSync/cover.webp',
+        caption: 'Employee geofenced swipe-to-punch dashboard with live timer & passkey verification',
+      },
+      {
+        type: 'image',
+        src: '/Projects/AttendSync/admin-dashboard.webp',
+        caption: 'Admin workforce overview with live KPIs, attendance chart & activity feed',
+      },
+      {
+        type: 'image',
+        src: '/Projects/AttendSync/employee-details.webp',
+        caption: 'Employee detail deep-dive with 4-week calendar, sessions & biometric status',
+      },
+      {
+        type: 'image',
+        src: '/Projects/AttendSync/geofence-excel.webp',
+        caption: 'GPS geofence anti-proxy validation and one-click monthly Excel export',
       },
       {
         type: 'architecture',
@@ -222,6 +270,89 @@ export const PROJECTS_DATA = [
     },
   },
 
+  {
+    id: 'remotesnap-app',
+    slug: 'remotesnap',
+    category: 'startup',
+    categoryLabel: 'Android & Local Wi-Fi App',
+    shortTitle: 'RemoteSnap',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/70 dark:text-sky-300 dark:border-sky-800',
+    dotClass: 'bg-sky-500',
+    accentBorder: 'border-sky-300',
+    title: 'RemoteSnap — Dual-Phone Remote Camera Controller',
+    subtitle: 'Creator & Android Developer: Connect two phones over local Wi-Fi to stream a live camera viewfinder and trigger the host phone’s own native Camera app shutter remotely.',
+    impactMetric: 'Local Wi-Fi · Live Preview · Native Camera Shutter · Zero Cloud',
+    year: '2026',
+    coverImage: '/Projects/RemoteSnap/cover.webp',
+    video: '/Projects/RemoteSnap/showcase-1x1.mp4',
+    tech: ['Android', 'Local Wi-Fi', 'QR & 6-Digit Pairing', 'Live Preview Streaming', 'Web Controller', 'Native Camera Trigger'],
+    features: [
+      'Start a local session on the tripod phone and pair a second device quickly using a QR code or 6-digit pairing code on the same Wi-Fi network',
+      'Explicit session approval on the host phone with two modes: Share preview (live viewfinder stream) or Shutter only (minimal battery use)',
+      'Real-time live camera preview inside the remote controller so solo creators can frame shots accurately before capturing',
+      'Triggers the tripod phone’s own native Camera app shutter instead of a low-res custom camera, preserving full native photo quality',
+      'Built-in 3-second countdown timer on the remote shutter button for hands-free posing',
+      '100% local Wi-Fi communication with zero cloud uploads, keeping photos and previews private on your own network',
+    ],
+    challenge:
+      'Taking solo or group photos with a phone’s best rear camera is awkward without seeing the frame, while built-in timer apps force repeated walks back and forth and third-party remote camera apps degrade image quality by bypassing the native Camera app.',
+    solution:
+      'Built a lightweight dual-phone companion flow over local Wi-Fi: the tripod phone hosts a temporary session with QR/code pairing and explicit approval, streams a live preview to a second phone’s browser controller, and triggers the device’s real native Camera app shutter remotely.',
+    highlights: [
+      'Pairing & Control: Instant local pairing via QR scan or 6-digit code, gated by explicit host approval (Share preview or Shutter only).',
+      'True Native Quality: Fires the phone’s own Camera app shutter so every shot uses full manufacturer image processing and lens controls.',
+      'Framing First: Streams a live viewfinder preview to the controller phone so composition, lighting, and pose can be verified before snapping.',
+      'Private by Design: Runs entirely over local Wi-Fi between both devices with zero cloud relay or photo uploads.',
+    ],
+    gallery: [
+      {
+        type: 'video',
+        src: '/Projects/RemoteSnap/launch-16x9.mp4',
+        poster: '/Projects/RemoteSnap/cover.webp',
+        caption: '18s walkthrough — start session, QR & 6-digit pairing, approve preview, live viewfinder & remote shutter click',
+      },
+      {
+        type: 'image',
+        src: '/Projects/RemoteSnap/cover.webp',
+        caption: 'Remote capture confirmation right after triggering the tripod phone’s native Camera shutter',
+      },
+      {
+        type: 'image',
+        src: '/Projects/RemoteSnap/pairing.webp',
+        caption: 'Dual-phone local Wi-Fi pairing via QR code or 6-digit code',
+      },
+      {
+        type: 'image',
+        src: '/Projects/RemoteSnap/approve.webp',
+        caption: 'Host approval prompt — choose Share preview or Shutter only',
+      },
+      {
+        type: 'image',
+        src: '/Projects/RemoteSnap/live-preview.webp',
+        caption: 'Real-time live viewfinder streamed directly to the remote controller phone',
+      },
+      {
+        type: 'architecture',
+        title: 'Dual-Phone Capture Flow',
+        caption: 'Pair over local Wi-Fi, preview live, and capture with the native Camera app',
+        flow: [
+          'Start Session on Tripod Phone',
+          'Pair via QR or 6-Digit Code',
+          'Approve Share Preview / Shutter Only',
+          'Live Viewfinder → Native Shutter Click',
+        ],
+        metrics: [
+          { label: 'Connection', value: 'Local Wi-Fi' },
+          { label: 'Camera Engine', value: 'Native App' },
+          { label: 'Cloud Upload', value: 'None (0%)' },
+        ],
+      },
+    ],
+    links: {
+      note: 'Android companion app & local controller demo. Architecture walkthrough available during interviews.',
+    },
+  },
+
   
   // ───────────── 03 · FINAL YEAR PROJECT ─────────────
   {
@@ -238,7 +369,7 @@ export const PROJECTS_DATA = [
     impactMetric: '₹2,960 Hardware · 48.3 ms Latency · Collision Alert' ,
     year: '2025 — 2026',
     coverImage: '/Projects/Drishti/1.webp',
-    video: '',
+    video: '/Projects/Drishti/showcase-1x1.mp4',
     tech: ['Kotlin', 'TensorFlow Lite', 'YOLOv11n', 'MobileFaceNet', 'Raspberry Pi Zero 2W', 'UDP Sockets', 'Sensor Fusion', 'AES-256'],
     features: [
       'Low-latency UDP telemetry and frame streaming between Raspberry Pi Zero 2W and Android phone',
@@ -260,9 +391,40 @@ export const PROJECTS_DATA = [
     ],
     gallery: [
       {
+        type: 'video',
+        src: '/Projects/Drishti/launch-16x9.mp4',
+        poster: '/Projects/Drishti/1.webp',
+        caption: '24s walkthrough — Drishti prototype glasses, UDP pairing, live AI voice alerts, haptic feedback & SOS dispatch',
+      },
+      {
         type: 'image',
         src: '/Projects/Drishti/1.webp',
-        caption: 'Drishti AI Glasses: wearable node prototype with Pi Zero 2W & ultrasonic sensor',
+        caption: 'Drishti AI Glasses: wearable node prototype with Pi Zero 2W, HC-SR04 ultrasonic sensor & Pi Camera',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/alerts.webp',
+        caption: 'Parallel on-device alerts — “Person ahead”, “Hamim is in front of you” & “Table on left”',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/haptic.webp',
+        caption: 'Ultrasonic close-range (< 30 cm) danger override with haptic vibration feedback',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/sos.webp',
+        caption: 'One-tap or voice Emergency SOS alert dispatched to a trusted family contact',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/demo-worn.webp',
+        caption: 'Live exhibition demonstration of the wearable Drishti prototype',
+      },
+      {
+        type: 'image',
+        src: '/Projects/Drishti/demo-team.webp',
+        caption: 'Team presenting Drishti at Aliah University, Dept. of Electronics & Communication Engineering',
       },
       {
         type: 'image',

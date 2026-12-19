@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Github,
   Maximize2,
+  Play,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -67,7 +68,16 @@ const LightboxModal = ({ project, initialSlideIdx, onClose }) => {
         </div>
 
         <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-slate-950 p-4">
-          {currentSlide?.type === 'image' ? (
+          {currentSlide?.type === 'video' ? (
+            <video
+              src={currentSlide.src}
+              poster={currentSlide.poster || project.coverImage}
+              controls
+              autoPlay
+              playsInline
+              className="max-h-[65vh] w-auto max-w-full rounded-xl shadow-lg"
+            />
+          ) : currentSlide?.type === 'image' ? (
             <img
               src={currentSlide.src}
               alt={`${project.shortTitle} — ${currentSlide.caption || project.title} by Hamim Reja`}
@@ -326,7 +336,20 @@ export default function ProjectCaseStudy() {
         {slides.length > 0 && (
           <section className="space-y-4">
             <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#191919] bg-[#191919]">
-              {currentSlide?.type === 'image' ? (
+              {currentSlide?.type === 'video' ? (
+                <video
+                  src={currentSlide.src}
+                  poster={currentSlide.poster || project.coverImage}
+                  controls
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label={`${project.shortTitle} — ${currentSlide.caption || project.title} by Hamim Reja`}
+                  className="h-full w-full object-cover"
+                />
+              ) : currentSlide?.type === 'image' ? (
                 <img
                   src={currentSlide.src}
                   alt={`${project.shortTitle} — ${currentSlide.caption || project.title} by Hamim Reja`}
@@ -418,7 +441,11 @@ export default function ProjectCaseStudy() {
                           : 'border-[#d4d4d4] opacity-70 hover:opacity-100'
                       }`}
                     >
-                      {slide.type === 'image' ? (
+                      {slide.type === 'video' ? (
+                        <div className="flex h-full w-full items-center justify-center gap-0.5 bg-[#191919] font-mono text-[10px] font-bold text-[#f4f4f4]">
+                          <Play className="size-3 fill-current" />
+                        </div>
+                      ) : slide.type === 'image' ? (
                         <img
                           src={slide.src}
                           alt={`${project.shortTitle} thumbnail ${idx + 1}`}

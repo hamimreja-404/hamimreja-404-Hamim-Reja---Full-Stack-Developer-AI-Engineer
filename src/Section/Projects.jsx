@@ -13,8 +13,9 @@ const FEATURED_IDS = [
   'wedding-invites-startup',
   'doctor-platform-internship',
   'attendsync-internship',
+  'remotesnap-app',
   'drishti-fyp',
-  'prantik-educare',
+  // 'prantik-educare',
 ]
 
 const FEATURED_PROJECTS = FEATURED_IDS
