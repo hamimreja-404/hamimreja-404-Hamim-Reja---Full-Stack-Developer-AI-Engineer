@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SHOW_SITE_ACTIONS } from '@/lib/uiFlags'
 import './Experience.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -120,14 +121,16 @@ function ExperienceRole({ entry, onDetails }) {
             <span>{getRoleDuration(entry)}</span>
             <span>{entry.mode}</span>
           </p>
-          <button
-            type="button"
-            className="experience__details-button"
-            aria-label={'Role details for ' + entry.role + ' at ' + entry.company}
-            onClick={() => onDetails(entry)}
-          >
-            Role details
-          </button>
+          {SHOW_SITE_ACTIONS && (
+            <button
+              type="button"
+              className="experience__details-button"
+              aria-label={'Role details for ' + entry.role + ' at ' + entry.company}
+              onClick={() => onDetails(entry)}
+            >
+              Role details
+            </button>
+          )}
         </div>
         <p className="experience__year experience__slide-year">{entry.year}</p>
       </article>

@@ -1,0 +1,429 @@
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&display=swap');
+
+.gkb {
+  /* Default dimensions (md) */
+  --gkb-bezel: 5px;
+  --gkb-outer-r: 18px;
+  --gkb-inner-r: 13px;
+  --gkb-pad-y: 5px;
+  --gkb-pad-x: 11px;
+  --gkb-well-py: 10px;
+  --gkb-well-px: 20px;
+  --gkb-font-size: 1rem;
+  --gkb-gap: 0.55rem;
+
+  /* Default bezel (light glass — works cleanly on white/light canvases) */
+  --gkb-bezel-bg: rgba(255, 255, 255, 0.72);
+  --gkb-bezel-border: rgba(255, 255, 255, 0.92);
+  --gkb-bezel-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+
+  /* Default body/well (dark matte keycap matching the reference design) */
+  --gkb-body-bg: #2c2c2c;
+  --gkb-body-highlight: rgba(255, 255, 255, 0.14);
+  --gkb-body-shadow: rgba(0, 0, 0, 0.42);
+  --gkb-well-top: #1d1d1d;
+  --gkb-well-bottom: #2f2f2f;
+  --gkb-well-rim: rgba(255, 255, 255, 0.08);
+  --gkb-fg: #f3f3f1;
+
+  /* Default glow aura (prism iridescent halo) */
+  --gkb-glow: conic-gradient(
+    from 215deg at 50% 50%,
+    #f6a4bc 0deg,
+    #b7a2ff 72deg,
+    #7ee2ff 148deg,
+    #8ef0c0 220deg,
+    #f6eba0 292deg,
+    #f6a4bc 360deg
+  );
+  --gkb-glow-opacity: 0.68;
+  --gkb-glow-blur: 18px;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gkb-bezel);
+  border: 1px solid var(--gkb-bezel-border);
+  border-radius: var(--gkb-outer-r);
+  background: var(--gkb-bezel-bg);
+  box-shadow: var(--gkb-bezel-shadow);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: middle;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+/* Soft ambient iridescent glow behind the frosted bezel */
+.gkb::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: calc(var(--gkb-outer-r) + 5px);
+  background: var(--gkb-glow);
+  filter: blur(var(--gkb-glow-blur));
+  opacity: var(--gkb-glow-opacity);
+  z-index: -1;
+  pointer-events: none;
+  transition:
+    opacity 240ms ease,
+    filter 240ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inner tactile matte keycap */
+.gkb__body {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--gkb-pad-y) var(--gkb-pad-x);
+  border-radius: var(--gkb-inner-r);
+  background: var(--gkb-body-bg);
+  box-shadow:
+    inset 0 1px 0 var(--gkb-body-highlight),
+    inset 0 -1px 0 var(--gkb-body-shadow),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+  transition: box-shadow 190ms ease, filter 190ms ease;
+}
+
+/* Recessed stadium pill well nested inside the keycap */
+.gkb__well {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gkb-gap);
+  width: 100%;
+  padding: var(--gkb-well-py) var(--gkb-well-px);
+  border-radius: 9999px;
+  background: linear-gradient(180deg, var(--gkb-well-top) 0%, var(--gkb-well-bottom) 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.42),
+    inset 0 -1px 0 var(--gkb-well-rim);
+  color: var(--gkb-fg);
+  font-family: var(--gkb-font, 'Pixelify Sans', ui-monospace, monospace);
+  font-size: var(--gkb-font-size);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.gkb__label {
+  display: inline-block;
+}
+
+.gkb__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gkb__icon svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* Interactive states */
+.gkb:not(:disabled):not([aria-disabled='true']):hover {
+  transform: translateY(-1.5px);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):hover::before {
+  opacity: min(1, calc(var(--gkb-glow-opacity) + 0.24));
+  filter: blur(calc(var(--gkb-glow-blur) + 4px));
+  transform: scale(1.03);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):hover .gkb__icon--right {
+  transform: translate(2px, -2px);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):hover .gkb__icon--left {
+  transform: scale(1.08);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):active {
+  transform: translateY(1.5px) scale(0.985);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):active::before {
+  filter: blur(calc(var(--gkb-glow-blur) - 4px));
+  transform: scale(0.98);
+}
+
+.gkb:not(:disabled):not([aria-disabled='true']):active .gkb__body {
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.gkb:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.gkb:disabled,
+.gkb[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Loading spinner */
+.gkb__spinner {
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gkb-spin 0.7s linear infinite;
+}
+
+@keyframes gkb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Bezel surface tone (for light vs dark section backgrounds)
+   ------------------------------------------------------------------ */
+
+/* No outer white bezel / border by default — pure matte keycap + recessed pill well */
+.gkb--bezel-none {
+  --gkb-bezel: 0px;
+  --gkb-bezel-bg: transparent;
+  --gkb-bezel-border: transparent;
+  --gkb-bezel-shadow: none;
+  border: 0;
+}
+
+.gkb--bezel-dark,
+.dark .gkb--bezel-auto {
+  --gkb-bezel-bg: rgba(255, 255, 255, 0.14);
+  --gkb-bezel-border: rgba(255, 255, 255, 0.34);
+  --gkb-bezel-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.gkb--bezel-none.gkb:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 4px;
+}
+
+/* ------------------------------------------------------------------
+   Color Variants (shadcn-style)
+   ------------------------------------------------------------------ */
+
+.gkb--dark {
+  --gkb-body-bg: #2c2c2c;
+  --gkb-body-highlight: rgba(255, 255, 255, 0.14);
+  --gkb-body-shadow: rgba(0, 0, 0, 0.45);
+  --gkb-well-top: #1c1c1c;
+  --gkb-well-bottom: #303030;
+  --gkb-well-rim: rgba(255, 255, 255, 0.09);
+  --gkb-fg: #f4f4f2;
+}
+
+.gkb--light {
+  --gkb-body-bg: #f1f1ee;
+  --gkb-body-highlight: rgba(255, 255, 255, 0.95);
+  --gkb-body-shadow: rgba(0, 0, 0, 0.14);
+  --gkb-well-top: #dfdfd9;
+  --gkb-well-bottom: #f7f7f4;
+  --gkb-well-rim: rgba(255, 255, 255, 0.85);
+  --gkb-fg: #181817;
+}
+
+.gkb--light .gkb__well {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.12),
+    inset 0 -1px 0 var(--gkb-well-rim);
+}
+
+.gkb--cyan {
+  --gkb-body-bg: #0e4f63;
+  --gkb-body-highlight: rgba(165, 243, 252, 0.32);
+  --gkb-body-shadow: rgba(4, 24, 34, 0.55);
+  --gkb-well-top: #093746;
+  --gkb-well-bottom: #11627a;
+  --gkb-well-rim: rgba(165, 243, 252, 0.2);
+  --gkb-fg: #ecfeff;
+}
+
+.gkb--emerald {
+  --gkb-body-bg: #134e3b;
+  --gkb-body-highlight: rgba(167, 243, 208, 0.3);
+  --gkb-body-shadow: rgba(5, 30, 22, 0.55);
+  --gkb-well-top: #0b3628;
+  --gkb-well-bottom: #176149;
+  --gkb-well-rim: rgba(167, 243, 208, 0.2);
+  --gkb-fg: #ecfdf5;
+}
+
+.gkb--violet {
+  --gkb-body-bg: #3b226e;
+  --gkb-body-highlight: rgba(221, 214, 254, 0.32);
+  --gkb-body-shadow: rgba(20, 10, 44, 0.55);
+  --gkb-well-top: #28154e;
+  --gkb-well-bottom: #472985;
+  --gkb-well-rim: rgba(221, 214, 254, 0.2);
+  --gkb-fg: #f5f3ff;
+}
+
+.gkb--amber {
+  --gkb-body-bg: #78420b;
+  --gkb-body-highlight: rgba(254, 243, 199, 0.34);
+  --gkb-body-shadow: rgba(40, 20, 4, 0.5);
+  --gkb-well-top: #572f07;
+  --gkb-well-bottom: #8f4f0e;
+  --gkb-well-rim: rgba(254, 243, 199, 0.2);
+  --gkb-fg: #fffbeb;
+}
+
+.gkb--rose {
+  --gkb-body-bg: #6b1d36;
+  --gkb-body-highlight: rgba(254, 205, 211, 0.3);
+  --gkb-body-shadow: rgba(36, 8, 18, 0.55);
+  --gkb-well-top: #4d1326;
+  --gkb-well-bottom: #802341;
+  --gkb-well-rim: rgba(254, 205, 211, 0.18);
+  --gkb-fg: #fff1f2;
+}
+
+/* ------------------------------------------------------------------
+   Ambient Glow Aura Palettes
+   ------------------------------------------------------------------ */
+
+.gkb--glow-prism {
+  --gkb-glow: conic-gradient(
+    from 215deg at 50% 50%,
+    #f6a4bc 0deg,
+    #b7a2ff 72deg,
+    #7ee2ff 148deg,
+    #8ef0c0 220deg,
+    #f6eba0 292deg,
+    #f6a4bc 360deg
+  );
+}
+
+.gkb--glow-ocean {
+  --gkb-glow: linear-gradient(120deg, #38bdf8 0%, #6366f1 55%, #22d3ee 100%);
+}
+
+.gkb--glow-sunset {
+  --gkb-glow: linear-gradient(120deg, #fb7185 0%, #f59e0b 55%, #c084fc 100%);
+}
+
+.gkb--glow-mint {
+  --gkb-glow: linear-gradient(120deg, #34d399 0%, #2dd4bf 55%, #38bdf8 100%);
+}
+
+.gkb--glow-mono {
+  --gkb-glow: linear-gradient(120deg, rgba(255, 255, 255, 0.7), rgba(161, 161, 170, 0.55));
+  --gkb-glow-opacity: 0.42;
+}
+
+.gkb--glow-none::before {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Sizes (shadcn-style)
+   ------------------------------------------------------------------ */
+
+.gkb--sm {
+  --gkb-bezel: 4px;
+  --gkb-outer-r: 14px;
+  --gkb-inner-r: 10px;
+  --gkb-pad-y: 3px;
+  --gkb-pad-x: 8px;
+  --gkb-well-py: 7px;
+  --gkb-well-px: 14px;
+  --gkb-font-size: 0.85rem;
+  --gkb-gap: 0.4rem;
+}
+
+.gkb--md {
+  --gkb-bezel: 5px;
+  --gkb-outer-r: 18px;
+  --gkb-inner-r: 13px;
+  --gkb-pad-y: 5px;
+  --gkb-pad-x: 11px;
+  --gkb-well-py: 10px;
+  --gkb-well-px: 20px;
+  --gkb-font-size: 1rem;
+  --gkb-gap: 0.55rem;
+}
+
+.gkb--lg {
+  --gkb-bezel: 6px;
+  --gkb-outer-r: 22px;
+  --gkb-inner-r: 16px;
+  --gkb-pad-y: 7px;
+  --gkb-pad-x: 15px;
+  --gkb-well-py: 13px;
+  --gkb-well-px: 28px;
+  --gkb-font-size: 1.15rem;
+  --gkb-gap: 0.65rem;
+}
+
+.gkb--xl {
+  --gkb-bezel: 8px;
+  --gkb-outer-r: 26px;
+  --gkb-inner-r: 19px;
+  --gkb-pad-y: 10px;
+  --gkb-pad-x: 20px;
+  --gkb-well-py: 16px;
+  --gkb-well-px: 36px;
+  --gkb-font-size: 1.35rem;
+  --gkb-gap: 0.75rem;
+}
+
+.gkb--icon {
+  --gkb-bezel: 5px;
+  --gkb-outer-r: 16px;
+  --gkb-inner-r: 11px;
+  --gkb-pad-y: 4px;
+  --gkb-pad-x: 4px;
+  --gkb-well-py: 10px;
+  --gkb-well-px: 10px;
+  --gkb-font-size: 1.1rem;
+  --gkb-gap: 0;
+  aspect-ratio: 1;
+}
+
+/* ------------------------------------------------------------------
+   Typography Styles
+   ------------------------------------------------------------------ */
+
+.gkb--font-pixel {
+  --gkb-font: 'Pixelify Sans', ui-monospace, monospace;
+}
+
+.gkb--font-mono {
+  --gkb-font: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.gkb--font-sans {
+  --gkb-font: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .gkb,
+  .gkb::before,
+  .gkb__body,
+  .gkb__icon,
+  .gkb__spinner {
+    transition: none;
+    animation: none;
+  }
+}

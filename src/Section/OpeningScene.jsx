@@ -2,6 +2,9 @@ import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowUpRight } from 'lucide-react'
+import { GlowKeyButton } from '@/components/ui/glow-key-button'
+import { SHOW_SITE_ACTIONS } from '@/lib/uiFlags'
 import HeroSection, { HERO_PORTRAIT_URL } from './HeroSection'
 import './OpeningScene.css'
 
@@ -130,6 +133,21 @@ export default function OpeningScene({ isIntroActive }) {
                   ))}
                 </p>
               ))}
+              {SHOW_SITE_ACTIONS && (
+                <div className="portfolio-about__actions">
+                  <GlowKeyButton
+                    to="/#experience"
+                    variant="dark"
+                    glow="none"
+                    bezel="none"
+                    size="md"
+                    font="pixel"
+                    iconRight={<ArrowUpRight strokeWidth={2.25} />}
+                  >
+                    View experience
+                  </GlowKeyButton>
+                </div>
+              )}
             </div>
           </div>
           <div ref={portraitTarget} className="portfolio-about__portrait-area" aria-hidden="true">

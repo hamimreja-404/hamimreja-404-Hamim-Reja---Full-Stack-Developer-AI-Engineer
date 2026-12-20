@@ -3,8 +3,9 @@ import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { GlowKeyButton } from '@/components/ui/glow-key-button'
 import { PROJECTS_DATA } from '@/data/projectsData'
+import { SHOW_SITE_ACTIONS } from '@/lib/uiFlags'
 import './Projects.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -60,6 +61,112 @@ function ProjectMediaSurface({ project, videoRef }) {
   )
 }
 
+function ProjectsDotGrid({ pointerRef }) {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let width = 0
+    let height = 0
+    let rafId = null
+    let isVisible = false
+    let startTime = performance.now()
+
+    const renderFrame = (now) => {
+      rafId = null
+      if (width <= 0 || height <= 0) return
+
+      const elapsed = reducedMotion ? 0 : (now - startTime) / 1000
+      const pointer = pointerRef.current
+      const targetStrength = pointer.active ? 1 : 0
+      pointer.strength += (targetStrength - pointer.strength) * 0.14
+
+      ctx.clearRect(0, 0, width, height)
+
+      const cell = 18
+      const cols = Math.ceil(width / cell)
+      const rows = Math.ceil(height / cell)
+      const radius = 135
+
+      for (let r = 0; r < rows; r++) {
+        const py = r * cell + cell * 0.5
+        for (let c = 0; c < cols; c++) {
+          const px = c * cell + cell * 0.5
+          const waveBand = Math.sin((px / width) * Math.PI * 3.0 - elapsed * 1.25) * 0.5 + 0.5
+          const centerWaveY =
+            height * 0.5 + Math.sin((px / width) * Math.PI * 2.2 - elapsed * 0.95) * (height * 0.24)
+          const distWave = Math.abs(py - centerWaveY) / (height * 0.38)
+          const waveGlow = Math.max(0, 1 - distWave) * 0.055
+
+          let hoverBoost = 0
+          if (pointer.strength > 0.01) {
+            const dx = px - pointer.x
+            const dy = py - pointer.y
+            const dist = Math.hypot(dx, dy)
+            if (dist < radius) {
+              const t = 1 - dist / radius
+              hoverBoost = t * t * 0.34 * pointer.strength
+            }
+          }
+
+          const alpha = 0.045 + waveBand * 0.03 + waveGlow + hoverBoost
+          ctx.fillStyle = `rgba(38, 38, 38, ${alpha.toFixed(3)})`
+          const size = hoverBoost > 0.08 ? 3.5 : hoverBoost > 0.02 ? 2.5 : 2
+          ctx.fillRect(Math.round(px - size / 2), Math.round(py - size / 2), size, size)
+        }
+      }
+
+      if (isVisible && !reducedMotion) {
+        rafId = window.requestAnimationFrame(renderFrame)
+      }
+    }
+
+    const schedule = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(renderFrame)
+    }
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      width = rect.width
+      height = rect.height
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      renderFrame(performance.now())
+    }
+
+    const resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(canvas)
+
+    const visObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting
+      if (isVisible) {
+        startTime = performance.now()
+        schedule()
+      } else if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+        rafId = null
+      }
+    })
+    visObserver.observe(canvas)
+    resize()
+
+    return () => {
+      resizeObserver.disconnect()
+      visObserver.disconnect()
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [pointerRef])
+
+  return <canvas ref={canvasRef} className="projects__dots-canvas" aria-hidden="true" />
+}
+
 export default function Projects() {
   const sectionRef = useRef(null)
   const stageRef = useRef(null)
@@ -68,15 +175,20 @@ export default function Projects() {
   const detailRefs = useRef([])
   const mediaRefs = useRef([])
   const videoRefs = useRef([])
-  const dialogRef = useRef(null)
+  const leftPointerRef = useRef({ x: -999, y: -999, active: false, strength: 0 })
+
+  const handleLeftPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    leftPointerRef.current.x = e.clientX - rect.left
+    leftPointerRef.current.y = e.clientY - rect.top
+    leftPointerRef.current.active = true
+  }
+
+  const handleLeftPointerLeave = () => {
+    leftPointerRef.current.active = false
+  }
 
   const [activeIndex, setActiveIndex] = useState(0)
-  const [detailsProject, setDetailsProject] = useState(null)
-
-  function openDetails(project) {
-    setDetailsProject(project)
-    dialogRef.current?.showModal()
-  }
 
   // Keep only the active project's video playing for smooth frame rates
   useEffect(() => {
@@ -300,8 +412,13 @@ export default function Projects() {
         <div ref={showcaseRef} className="projects__showcase">
           {/* Desktop 50/50 Fullscreen Split */}
           <div className="projects__split">
-            {/* Left 50%: Full-height Center-Aligned Editorial Copy */}
-            <div className="projects__left">
+            {/* Left 50%: Editorial Copy with interactive gray dot grid */}
+            <div
+              className="projects__left"
+              onPointerMove={handleLeftPointerMove}
+              onPointerLeave={handleLeftPointerLeave}
+            >
+              <ProjectsDotGrid pointerRef={leftPointerRef} />
               <div className="projects__detail-stack">
                 {FEATURED_PROJECTS.map((project, index) => (
                   <article
@@ -323,30 +440,32 @@ export default function Projects() {
 
                     <p className="projects__stack">{project.tech.slice(0, 5).join(' · ')}</p>
 
-                    <div className="projects__caption-actions">
-                      <Link to={`/projects/${project.slug}`} className="projects__action-btn">
-                        <span>View Case Study</span>
-                        <ArrowUpRight size={15} />
-                      </Link>
-                      <button
-                        type="button"
-                        className="projects__action-link"
-                        onClick={() => openDetails(project)}
-                      >
-                        Quick Summary
-                      </button>
-                      {project.links?.demo && (
-                        <a
-                          href={project.links.demo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="projects__action-link"
+                    {SHOW_SITE_ACTIONS && (
+                      <div className="projects__caption-actions">
+                        <GlowKeyButton
+                          to={`/projects/${project.slug}`}
+                          variant="dark"
+                          glow="none"
+                          bezel="none"
+                          size="sm"
+                          font="pixel"
+                          iconRight={<ArrowUpRight strokeWidth={2.25} />}
                         >
-                          <span>Live Site</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-                    </div>
+                          View Case Study
+                        </GlowKeyButton>
+                        {project.links?.demo && (
+                          <a
+                            href={project.links.demo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="projects__action-link"
+                          >
+                            <span>Live Site</span>
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
@@ -385,40 +504,38 @@ export default function Projects() {
                   <h3 className="projects__caption-title">{project.shortTitle}</h3>
                   <p className="projects__summary">{project.subtitle}</p>
                   <p className="projects__impact">{project.impactMetric}</p>
-                  <div className="projects__caption-actions">
-                    <Link to={`/projects/${project.slug}`} className="projects__action-btn">
-                      <span>View Case Study</span>
-                      <ArrowUpRight size={15} />
-                    </Link>
-                    <button
-                      type="button"
-                      className="projects__action-link"
-                      onClick={() => openDetails(project)}
-                    >
-                      Quick Summary
-                    </button>
-                  </div>
+                  {SHOW_SITE_ACTIONS && (
+                    <div className="projects__caption-actions">
+                      <GlowKeyButton
+                        to={`/projects/${project.slug}`}
+                        variant="dark"
+                        glow="none"
+                        bezel="none"
+                        size="sm"
+                        font="pixel"
+                        iconRight={<ArrowUpRight strokeWidth={2.25} />}
+                      >
+                        View Case Study
+                      </GlowKeyButton>
+                      {project.links?.demo && (
+                        <a
+                          href={project.links.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="projects__action-link"
+                        >
+                          <span>Live Site</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
           </div>
         </div>
       </div>
-
-      <dialog ref={dialogRef} className="projects__dialog" aria-labelledby="projects-dialog-heading">
-        <form method="dialog" className="projects__dialog-actions">
-          <button type="submit">Close</button>
-        </form>
-        <p className="projects__caption-meta">{detailsProject?.categoryLabel}</p>
-        <h3 id="projects-dialog-heading">{detailsProject?.title}</h3>
-        <p className="projects__dialog-subtitle">{detailsProject?.subtitle}</p>
-        <ul className="projects__dialog-list">
-          {detailsProject?.features?.slice(0, 5).map(item => <li key={item}>{item}</li>)}
-        </ul>
-        <ul className="projects__dialog-tags" aria-label="Technologies used">
-          {detailsProject?.tech?.map(tag => <li key={tag}>{tag}</li>)}
-        </ul>
-      </dialog>
     </section>
   )
 }

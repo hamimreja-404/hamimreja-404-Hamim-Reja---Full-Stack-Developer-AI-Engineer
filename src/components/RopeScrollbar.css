@@ -1,8 +1,8 @@
 .rope-scroll {
   position: fixed;
   inset-block: 0;
-  inset-inline-end: clamp(6px, 1.1vw, 18px);
-  inline-size: 44px;
+  inset-inline-end: clamp(4px, 0.9vw, 14px);
+  inline-size: 68px;
   z-index: 60;
   pointer-events: none;
   user-select: none;
@@ -10,8 +10,8 @@
 
 .rope-scroll__track {
   position: absolute;
-  inset-block: 24px;
-  inset-inline: 12px;
+  inset-block: 20px;
+  inset-inline: 20px;
   pointer-events: auto;
   cursor: pointer;
 }
@@ -20,11 +20,12 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: 44px;
+  inline-size: 68px;
   overflow: visible;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
 }
 
+/* Previous braided twisted white rope restored */
 .rope-scroll__strand-shadow {
   fill: none;
   stroke: rgb(14 14 14 / 0.36);
@@ -50,7 +51,7 @@
 .rope-scroll__knot {
   position: absolute;
   inset-block-start: -3px;
-  inset-inline-start: 18px;
+  inset-inline-start: 30px;
   inline-size: 8px;
   block-size: 8px;
   border-radius: 9999px;
@@ -60,54 +61,59 @@
   will-change: transform;
 }
 
-.rope-scroll__pendant {
+/* Crisp vector upside-down Spider-Man centered on x=34 (6 + 56/2 = 34) */
+.rope-scroll__spidey {
   position: absolute;
-  inset-block-start: 2px;
-  inset-inline-start: 3px;
-  display: grid;
-  place-items: center;
-  inline-size: 38px;
-  block-size: 38px;
-  padding: 5px;
-  border-radius: 9999px;
-  border: 1.5px solid #ffffff;
-  background: #141414;
-  box-shadow:
-    0 8px 20px rgb(0 0 0 / 0.24),
-    0 0 0 1px rgb(14 14 14 / 0.22);
-  transform-origin: 50% -4px;
+  inset-block-start: 0;
+  inset-inline-start: 6px;
+  display: block;
+  inline-size: 56px;
+  block-size: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform-origin: 50% 6px;
   pointer-events: auto;
   cursor: grab;
   will-change: transform;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  filter: drop-shadow(0 5px 10px rgb(0 0 0 / 0.26));
+  transition: filter 0.2s ease;
 }
 
-.rope-scroll__pendant:hover {
-  box-shadow:
-    0 12px 26px rgb(0 0 0 / 0.34),
-    0 0 0 2px rgb(255 255 255 / 0.85);
+.rope-scroll__spidey:hover {
+  filter: drop-shadow(0 7px 14px rgb(0 0 0 / 0.36));
 }
 
-.rope-scroll__pendant:active {
+.rope-scroll__spidey:active {
   cursor: grabbing;
 }
 
-.rope-scroll__pendant img {
+.rope-scroll__spidey-svg {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: contain;
+  overflow: visible;
   pointer-events: none;
 }
 
 @media (max-width: 40rem) {
   .rope-scroll {
-    inset-inline-end: 2px;
+    inset-inline-end: 0;
+    inline-size: 56px;
   }
 
-  .rope-scroll__pendant {
-    inset-inline-start: 6px;
-    inline-size: 32px;
-    block-size: 32px;
-    padding: 4px;
+  .rope-scroll__svg {
+    inline-size: 56px;
+  }
+
+  /* 34/68 * 56 = 28px -> 5 + 46/2 = 28px dead-center */
+  .rope-scroll__knot {
+    inset-inline-start: 24px;
+  }
+
+  .rope-scroll__spidey {
+    inset-inline-start: 5px;
+    inline-size: 46px;
+    block-size: 59px;
   }
 }
